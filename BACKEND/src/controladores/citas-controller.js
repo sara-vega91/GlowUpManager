@@ -198,29 +198,15 @@ exports.modificarCita = (req, res) => {
     const citaId = req.params.id;
     // usuario_id viene del JWT (usuario autenticado).
     const userId = req.user.id;
-    const body = req.body || {};
-    const { fecha, hora, nota, estado } = body;
+    const {fecha, hora, nota, estado } = req.body ||{};
     const estadoNormalizado = normalizarEstado(estado);
-
-    if (!body || Object.keys(body).length === 0) {
-        return res.status(400).json({
-            message: 'Body vacío. Envía JSON o x-www-form-urlencoded con fecha, hora, nota y estado'
-        });
-    }
 
     if (!esNumeroPositivo(citaId)) {
         return res.status(400).json({ message: 'Id de cita inválido' });
     }
 
     if (!fecha || !hora || !nota || !estado) {
-        return res.status(400).json({
-            message: 'Faltan campos obligatorios para actualizar',
-            requeridos: ['fecha', 'hora', 'nota', 'estado']
-        });
-    }
-
-    if (!esEstadoValido(estadoNormalizado)) {
-        return res.status(400).json({ message: 'Estado inválido. Usa: pendiente, completada o cancelada' });
+        return res.status(400).json({ message: 'Faltan campos: fecha, hora, nota, estado' });
     }
 
     if (!esFechaValida(fecha)) {
@@ -231,7 +217,10 @@ exports.modificarCita = (req, res) => {
         return res.status(400).json({ message: 'Formato de hora inválido (HH:mm o HH:mm:ss)' });
     }
 
-    // También bloqueamos mover una cita a una fecha/hora pasada.
+    if (!esEstadoValido(estadoNormalizado)) {
+        return res.status(400).json({ message: 'Estado inválido. Usa: pendiente, completada o cancelada' });
+    }
+
     if (!esFechaHoraActualOFutura(fecha, hora)) {
         return res.status(400).json({ message: 'No se puede actualizar una cita a fecha/hora pasada' });
     }
@@ -253,12 +242,11 @@ exports.modificarCita = (req, res) => {
     ], (err, result) => {
         if(err) {
             return res.status(500).json({
-                message: 'Error al actualizar la cita',
-                detail: err.sqlMessage || err.message
+                message: 'Error al actualizar la cita'
             });
         }
         if(result.affectedRows === 0)
-            return res.status(400).json ({message: 'Cita no encontrada'});
+            return res.status(404).json ({message: 'Cita no encontrada'});
         res.json({message: 'Cita actualizada'});
     });
 };
