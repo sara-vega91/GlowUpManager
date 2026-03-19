@@ -13,6 +13,7 @@ const usuariosRutas = require('./rutas/usuariosRuta');
 const citasRutas = require('./rutas/citasRuta');
 const serviciosRutas = require('./rutas/serviciosRuta');
 const profesionalesRutas = require('./rutas/profesionalesRuta');
+const { swaggerUi, swaggerSpec } = require('./config/swagger');
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -28,6 +29,13 @@ app.use('/servicios', serviciosRutas);
 
 // Rutas para obtener lista de profesionales
 app.use('/profesionales', profesionalesRutas);
+
+// Documentacion Swagger
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.get('/openapi.json', (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.send(swaggerSpec);
+});
 
 // Ruta raíz (DEBE ir al final para no capturar otras rutas)
 app.get("/", (req, res) =>{
