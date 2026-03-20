@@ -31,13 +31,17 @@
           La contraseña es obligatoria.
         }
         @if (loginForm.get("contrasenia")?.errors?.["contrasenia"]) {
-          La contraseña debe tener al menos 6 caracteres.
+          La contraseña debe tener al menos 4 caracteres.
         }
       </small>
     }
 
     <!-- Se desactiva siempre que el formulario tenga errores -->
     <button type="submit" [disabled]="loginForm.invalid">LOGIN</button>
+    <!-- Mensaje de error que viene del backend -->
+    @if (errorMensaje) {
+      <small>{{ errorMensaje }}</small>
+    }
 
     <div>
       <span>¿Todavía no nos conoces?</span>
