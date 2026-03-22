@@ -46,6 +46,7 @@ export class LoginComponent implements OnInit{
       next: (res) => {
         //Guardamos el token JWT
         this.authService.guardarToken(res.token);
+        
 
         //Limpiamos el error anterior (si lo hubiera)
         this.errorMensaje = '';
