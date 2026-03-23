@@ -30,7 +30,7 @@
         @if (loginForm.get("contrasenia")?.errors?.["required"]) {
           La contraseña es obligatoria.
         }
-        @if (loginForm.get("contrasenia")?.errors?.["contrasenia"]) {
+        @if (loginForm.get("contrasenia")?.errors?.["minlength"]) {
           La contraseña debe tener al menos 4 caracteres.
         }
       </small>
@@ -45,7 +45,7 @@
 
     <div>
       <span>¿Todavía no nos conoces?</span>
-      <button type="button">REGISTRO</button>
+      <button type="button" routerLink="/register">REGISTRO</button>
     </div>
   </form>
 </div>

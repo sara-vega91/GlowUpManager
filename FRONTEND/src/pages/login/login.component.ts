@@ -1,14 +1,15 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../servicios/auth/auth.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [
-    ReactiveFormsModule
-  ],
+    ReactiveFormsModule,
+    RouterLink
+],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
@@ -52,7 +53,7 @@ export class LoginComponent implements OnInit{
         this.errorMensaje = '';
 
         //Redigirimos al dashboard
-        this.router.navigate(['dashboard']);
+        this.router.navigate(['/dashboard']);
       },
 
       //si falla el login

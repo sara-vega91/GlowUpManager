@@ -8,7 +8,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = localStorage.getItem('token');
 
   //Si no hay token, enviamos la petición sin modificar
-  if(token){
+  if(!token){
   return next(req);
   }
 

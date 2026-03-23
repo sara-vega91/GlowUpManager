@@ -1,1 +1,92 @@
-<p>registro works!</p>
+<div class="registro-page">
+  <!-- Formulario de registros -->
+  <form [formGroup]="registroForm" (ngSubmit)="onSubmit()">
+    <!-- nombre -->
+    <label for="nombre"> Nombre </label>
+    <input type="text" formControlName="nombre" />
+    @if (
+      registroForm.get("nombre")?.touched &&
+      registroForm.get("nombre")?.errors?.["required"]
+    ) {
+      <small> El nombre es obligatorio </small>
+    }
+
+    <!-- apellidos -->
+    <label for="apellidos"> Apellidos </label>
+    <input type="text" formControlName="apellidos" />
+    @if (
+      registroForm.get("apellidos")?.touched &&
+      registroForm.get("apellidos")?.errors?.["required"]
+    ) {
+      <small> Los apellidos son obligatorios </small>
+    }
+
+    <!-- email -->
+    <label for="email"> Email </label>
+    <input type="email" formControlName="email" />
+    @if (
+      registroForm.get("email")?.touched &&
+      registroForm.get("email")?.errors?.["required"]
+    ) {
+      <small> El email es obligatorio </small>
+    }
+    @if (
+      registroForm.get("email")?.touched &&
+      registroForm.get("email")?.errors?.["email"]
+    ) {
+      <small> El formato de email no es válido </small>
+    }
+
+    <!-- contraseña -->
+    <label for="contrasenia"> Contraseña </label>
+    <input type="password" formControlName="contrasenia" />
+    @if (
+      registroForm.get("contrasenia")?.touched &&
+      registroForm.get("contrasenia")?.errors?.["required"]
+    ) {
+      <small> La contraseña es obligatoria </small>
+    }
+
+    @if (
+      registroForm.get("contrasenia")?.touched &&
+      registroForm.get("contrasenia")?.errors?.["minlength"]
+    ) {
+      <small> La contraseña debe tener al menos 4 caracteres </small>
+    }
+
+    <!-- teléfono -->
+    <label for="telefono"> Teléfono </label>
+    <input type="tel" formControlName="telefono" />
+    @if (
+      registroForm.get("telefono")?.touched &&
+      registroForm.get("telefono")?.errors?.["required"]
+    ) {
+      <small> El teléfono es obligatorio </small>
+    }
+
+    <!-- fecha de nacimiento -->
+    <label for="fecha_nacimiento"> Fecha de nacimiento </label>
+    <input type="date" formControlName="fecha_nacimiento" />
+
+    <!-- patología -->
+    <label for="patologia"> Patología </label>
+    <input type="text" formControlName="patologia" />
+
+    <button type="submit" [disabled]="registroForm.invalid">REGISTRARME</button>
+
+    <!-- Mensaje de error -->
+    @if (errorMensaje) {
+      <small>{{ errorMensaje }}</small>
+    }
+
+    <!-- Mensaje de éxito -->
+    @if (exitoMensaje) {
+      <small>{{ exitoMensaje }}</small>
+    }
+
+    <span>
+      ¿Ya tienes cuenta?
+      <a routerLink="/login"> Inicia sesión</a>
+    </span>
+  </form>
+</div>
