@@ -4,6 +4,7 @@ const router = express.Router();
 const connection = require('../config/database');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const authMiddleware = require('../middleware/authMiddleware');
 
 // Get de los usuarios
 router.get('/', (req, res) => {
@@ -68,7 +69,7 @@ router.post('/registro', (req, res) => {
     const { nombre, apellidos, email, contrasenia, telefono, fecha_nacimiento, patologia  } = req.body;
 
     // 1. Validación básica
-    if (!nombre || !apellidos || !email || !contrasenia) {
+    if (!nombre || !apellidos || !email || !contrasenia || !telefono) {
         return res.status(400).json({ message: 'Faltan campos obligatorios' });
     }
 
@@ -92,7 +93,7 @@ router.post('/registro', (req, res) => {
             `;
 
             connection.query(queryInsert, 
-                [nombre, apellidos, email, contraseniaHash, telefono || null, fecha_nacimiento || null, patologia || null], 
+                [nombre, apellidos, email, contraseniaHash, telefono, fecha_nacimiento || null, patologia || null], 
                 (errInsert, resultado) => {
                 if (errInsert) return res.status(500).json({ error: errInsert.message });
                 return res.status(201).json({
@@ -104,6 +105,29 @@ router.post('/registro', (req, res) => {
         } catch (error){
             return res.status(500).json({ error: error.message});
         }
+    });
+})
+
+//PERFIL DE USUARIO AUTENTICADO
+//Devuelve solo los datos del usuario que viene en el token
+router.get('/me', authMiddleware, (req, res) => {
+    const userId = req.user.id; // El id sale del JWT validado por authMiddleware
+
+    const query = `
+    SELECT usuario_id, nombre, apellidos, email, telefono, fecha_nacimiento, patologia
+    FROM  usuarios
+    WHERE usuario_id
+    LIMIT 1
+    `;
+
+    connection.query(query, [userId], (err, results) => {
+        if(err) return res.status(500).json({error: err.message});
+
+        if(!results || results.length === 0){
+            return res.status(404).json({message: 'Usuario no encontrado'});
+        }
+
+        return res.json(results[0]); //Perfil de usuario autenticado
     });
 });
 

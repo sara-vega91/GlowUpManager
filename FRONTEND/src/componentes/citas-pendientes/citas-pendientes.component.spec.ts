@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CrearCitaComponent } from './crear-cita.component';
+import { CitasPendientesComponent } from './citas-pendientes.component';
 
-describe('CrearCitaComponent', () => {
-  let component: CrearCitaComponent;
-  let fixture: ComponentFixture<CrearCitaComponent>;
+describe('CitasPendientesComponent', () => {
+  let component: CitasPendientesComponent;
+  let fixture: ComponentFixture<CitasPendientesComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CrearCitaComponent]
+      imports: [CitasPendientesComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(CrearCitaComponent);
+    fixture = TestBed.createComponent(CitasPendientesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

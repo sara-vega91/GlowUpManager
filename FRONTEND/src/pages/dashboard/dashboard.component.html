@@ -1,1 +1,16 @@
-<p>dashboard works!</p>
+<section class="dashboard-page">
+  @if (usuario) {
+    <h2>¡Hola {{ usuario.nombre }}!, ¿Agendamos tu siguiente cita?</h2>
+
+    <app-informacion-cliente
+      [usuario]="usuario"
+      (editar)="onEditarPerfil()"
+      (logout)="onLogout()"
+    >
+    </app-informacion-cliente>
+  }
+
+  @if (errorMensaje) {
+    <small> {{ errorMensaje }}</small>
+  }
+</section>

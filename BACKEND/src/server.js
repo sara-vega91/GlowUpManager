@@ -7,13 +7,21 @@
  */
 
 const express = require("express");
+const cors = require('cors');
 const app = express();
 const connection = require('./config/database');
 const usuariosRutas = require('./rutas/usuariosRuta');
 const citasRutas = require('./rutas/citasRuta');
 const serviciosRutas = require('./rutas/serviciosRuta');
 const profesionalesRutas = require('./rutas/profesionalesRuta');
-const { swaggerUi, swaggerSpec } = require('./config/swagger');
+
+// CORS permite que el frontend (localhost:4200) pueda llamar al backend (localhost:3000)
+// sin que el navegador bloquee la peticion por politica de origen cruzado.
+app.use(cors({
+    origin: 'http://localhost:4200',
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -30,16 +38,10 @@ app.use('/servicios', serviciosRutas);
 // Rutas para obtener lista de profesionales
 app.use('/profesionales', profesionalesRutas);
 
-// Documentacion Swagger
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-app.get('/openapi.json', (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    res.send(swaggerSpec);
-});
 
 // Ruta raíz (DEBE ir al final para no capturar otras rutas)
 app.get("/", (req, res) =>{
-    res.send("GLOW UP MANAGER");
+    res.send("GLOW UP DATES");
 });
 
 

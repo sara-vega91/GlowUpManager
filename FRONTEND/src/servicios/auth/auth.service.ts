@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LoginRespuesta, RegistroDeUsuario, RegistroRespuesta } from '../../modelos/usuario.model';
+import { LoginRespuesta, RegistroDeUsuario, RegistroRespuesta, UsuarioPerfil} from '../../modelos/usuario.model';
 
 @Injectable({
   providedIn: 'root'
@@ -25,6 +25,11 @@ export class AuthService {
 //Registro tipado con modelo de entrada y salid
 registro(datos: RegistroDeUsuario): Observable<RegistroRespuesta>{
   return this.httpClient.post<RegistroRespuesta>(`${this.API_URL}/registro`, datos);
+}
+
+//Consigue el perfil del usuario autenticado(requiere token)
+getPerfil(): Observable<UsuarioPerfil> {
+  return this.httpClient.get<UsuarioPerfil>(`${this.API_URL}/me`);
 }
 
 

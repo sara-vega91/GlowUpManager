@@ -21,3 +21,12 @@ export interface LoginRespuesta{
     token: string;
     message: string;
 }
+
+export interface UsuarioPerfil{
+    nombre: string;
+    apellidos: string;
+    email:string;
+    telefono: string;
+    fecha_nacimiento?: string | null;
+    patologia?: string | null;
+}

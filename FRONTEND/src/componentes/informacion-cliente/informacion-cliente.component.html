@@ -1,0 +1,20 @@
+<section class="info-cliente-card">
+  <h3>INFORMACIÓN DE CLIENTE</h3>
+
+  <p><strong>Nombre: </strong> {{ usuario.nombre }} {{ usuario.apellidos }}</p>
+
+  <p><strong>Email: </strong> {{ usuario.email }}</p>
+
+  @if (usuario.fecha_nacimiento) {
+    <p><strong>Fecha de nacimiento: </strong> {{ usuario.fecha_nacimiento }}</p>
+  }
+
+  @if (usuario.patologia) {
+    <p><strong>Patología: </strong> {{ usuario.patologia }}</p>
+  }
+
+  <div>
+    <button type="button" (click)="onEditar()">Editar</button>
+    <button type="button" (click)="onLogout()">Logout</button>
+  </div>
+</section>
