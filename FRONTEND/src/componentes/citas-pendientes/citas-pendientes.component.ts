@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { Cita } from '../../modelos/cita.model';
 
 @Component({
   selector: 'app-citas-pendientes',
@@ -8,5 +9,6 @@ import { Component } from '@angular/core';
   styleUrl: './citas-pendientes.component.scss'
 })
 export class CitasPendientesComponent {
-
+  // Recibe desde dashboard solo las citas en estado pendiente.
+  @Input() citasPendientes: Cita[] = [];
 }

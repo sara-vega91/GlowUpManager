@@ -1,16 +1,35 @@
 <section class="dashboard-page">
-  @if (usuario) {
-    <h2>¡Hola {{ usuario.nombre }}!, ¿Agendamos tu siguiente cita?</h2>
+    <!-- Seccion bienvenida -->
+    <section class="saludo">
+        @if (usuario) {
+            <h2>¡Hola {{ usuario.nombre }}!, ¿Agendamos tu siguiente cita?</h2>
+        } @else if (errorPerfil) {
+            <small>{{ errorPerfil }}</small>
+        }
+    </section>
 
-    <app-informacion-cliente
-      [usuario]="usuario"
-      (editar)="onEditarPerfil()"
-      (logout)="onLogout()"
-    >
-    </app-informacion-cliente>
-  }
+    <!-- Sección información de cliente -->
+    <section class="informacionCliente">
+        @if(usuario){
+        <app-informacion-cliente
+            [usuario]="usuario"
+            (editar)="onEditarPerfil()"
+            (logout)="onLogout()">
+        </app-informacion-cliente>
+    } @else if (errorPerfil){
+        <small> {{errorPerfil}}</small>
+    }
+    </section>
 
-  @if (errorMensaje) {
-    <small> {{ errorMensaje }}</small>
-  }
+    <!-- Sección historial -->
+    <section class="historial-citas">
+        @if(!errorHistorial){
+            <app-historial-de-citas
+                [citas]="citas">
+            </app-historial-de-citas>
+    } @else {
+            <small>{{errorHistorial}}</small>
+    }
+     </section>
+    
 </section>

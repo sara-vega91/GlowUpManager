@@ -10,14 +10,22 @@
 
   @if (citasFiltradas.length > 0) {
     <ul>
-      @for (cita of citas; track cita.cita_id) {
+      @for (cita of citasFiltradas; track cita.cita_id) {
         <li>
-          - {{ cita.cita_id }} - {{ cita.fecha }} - {{ cita.hora }} -
-          {{ cita.estado }}
+          - {{ cita.servicio_id }} - {{ cita.fecha }} - {{ cita.hora }} -
+          {{ cita.estado }} - {{ cita.profesional_id }}
         </li>
       }
     </ul>
+
+    <!-- Paginación -->
+    <app-paginacion
+      [paginaActual]="paginaActual"
+      [totalPaginas]="totalPaginas"
+      (paginaCambiada)="onPaginaCambiada($event)"
+    >
+    </app-paginacion>
   } @else {
-    No hay citas para este filtro.
+    <p>No hay citas para este filtro.</p>
   }
 </section>

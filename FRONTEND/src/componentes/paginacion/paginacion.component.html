@@ -1,1 +1,19 @@
-<p>paginacion works!</p>
+<section class="paginacion">
+  <button
+    type="button"
+    (click)="irAPaginaAnterior()"
+    [disabled]="paginaActual <= 1"
+  >
+    <<
+  </button>
+
+  <span> Pagina {{ paginaActual }} de {{ totalPaginas }}</span>
+
+  <button
+    type="button"
+    (click)="irAPaginaSiguiente()"
+    [disabled]="paginaActual >= totalPaginas"
+  >
+    >>
+  </button>
+</section>
