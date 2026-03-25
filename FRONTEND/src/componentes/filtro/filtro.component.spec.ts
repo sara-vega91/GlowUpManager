@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { FiltroCitasComponent } from './filtro.citas.component';
+import { FiltroComponent } from './filtro.component';
 
-describe('FiltroCitasComponent', () => {
-  let component: FiltroCitasComponent;
-  let fixture: ComponentFixture<FiltroCitasComponent>;
+describe('FiltroComponent', () => {
+  let component: FiltroComponent;
+  let fixture: ComponentFixture<FiltroComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FiltroCitasComponent]
+      imports: [FiltroComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(FiltroCitasComponent);
+    fixture = TestBed.createComponent(FiltroComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

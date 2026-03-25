@@ -1,0 +1,11 @@
+<!-- Filtro -->
+
+<label for="estado-cita">Filtrar por estado de la cita:</label>
+<select
+  [value]="estadoSeleccionado"
+  (change)="onCambioDeEstado($any($event.target).value)"
+>
+  @for (opcion of opciones; track opcion) {
+    <option [value]="opcion">{{ opcion }}</option>
+  }
+</select>

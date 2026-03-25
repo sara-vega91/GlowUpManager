@@ -1,1 +1,23 @@
-<p>historial-de-citas works!</p>
+<section class="historial">
+  <h3>HISTORIAL DE CITAS</h3>
+
+  <!-- Reutilizamos el componente filtro -->
+  <app-filtro
+    [estadoSeleccionado]="estadoSeleccionado"
+    (estadoDeCambio)="onEstadoCambiado($event)"
+  >
+  </app-filtro>
+
+  @if (citasFiltradas.length > 0) {
+    <ul>
+      @for (cita of citas; track cita.cita_id) {
+        <li>
+          - {{ cita.cita_id }} - {{ cita.fecha }} - {{ cita.hora }} -
+          {{ cita.estado }}
+        </li>
+      }
+    </ul>
+  } @else {
+    No hay citas para este filtro.
+  }
+</section>
