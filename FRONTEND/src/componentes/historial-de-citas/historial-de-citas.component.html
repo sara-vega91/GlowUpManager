@@ -10,7 +10,7 @@
 
   @if (citasFiltradas.length > 0) {
     <ul>
-      @for (cita of citasFiltradas; track cita.cita_id) {
+      @for (cita of citasPaginadas; track cita.cita_id) {
         <li>
           - {{ cita.servicio_id }} - {{ cita.fecha }} - {{ cita.hora }} -
           {{ cita.estado }} - {{ cita.profesional_id }}

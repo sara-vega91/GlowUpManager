@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LoginRespuesta, RegistroDeUsuario, RegistroRespuesta, UsuarioPerfil} from '../../modelos/usuario.model';
 
@@ -10,6 +11,7 @@ export class AuthService {
 
   //Inyectamos el servicio de httpClient
   private readonly httpClient = inject(HttpClient);
+  private readonly platformId = inject(PLATFORM_ID);
 
   //Url base del backend
   private readonly API_URL = 'http://localhost:3000/usuarios';
@@ -35,11 +37,13 @@ getPerfil(): Observable<UsuarioPerfil> {
 
 //Guarda el token en localStorage después del login
 guardarToken(token: string): void{
+  if (!isPlatformBrowser(this.platformId)) return;
   localStorage.setItem('token', token);
 }
 
 //Obtiene el token de localStorage
 obtenerToken(): string | null{
+  if (!isPlatformBrowser(this.platformId)) return null;
   return localStorage.getItem('token');
 }
 
@@ -50,6 +54,7 @@ estaSesionActiva(): boolean{
 
 //Elimina el token(desloguea al usuario)
 logout(): void{
+  if (!isPlatformBrowser(this.platformId)) return;
   localStorage.removeItem('token');
 }
 

@@ -6,11 +6,12 @@ import { InformacionClienteComponent } from "../../componentes/informacion-clien
 import { HistorialDeCitasComponent } from '../../componentes/historial-de-citas/historial-de-citas.component';
 import { ApiService } from '../../servicios/api/api.service';
 import { Cita } from '../../modelos/cita.model';
+import { CitasPendientesComponent } from '../../componentes/citas-pendientes/citas-pendientes.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [InformacionClienteComponent, HistorialDeCitasComponent],
+  imports: [InformacionClienteComponent, HistorialDeCitasComponent, CitasPendientesComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })

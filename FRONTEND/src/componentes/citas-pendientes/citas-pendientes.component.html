@@ -1,1 +1,21 @@
-<p>citas-pendientes works!</p>
+<section class="citas-pendientes">
+  <h3>RECORDATORIOS (próximos 7 días)</h3>
+
+  @if (citasPendientesEnUnaSemana().length > 0) {
+    <ul>
+      @for (cita of citasPendientesEnUnaSemana(); track cita.cita_id) {
+        <li>
+          {{ cita.servicio_id }} -- quedan
+          {{ getDiasRestantes(cita.fecha) }} días.
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>No hay citas pendientes en los próximos 7 días.</p>
+  }
+
+  <div>
+    <p>Total de citas pendientes: {{ citas.length }}</p>
+    <p>Citas en la próxima semana: {{ citasPendientesEnUnaSemana().length }}</p>
+  </div>
+</section>
