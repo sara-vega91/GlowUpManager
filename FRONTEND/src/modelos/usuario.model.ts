@@ -30,3 +30,12 @@ export interface UsuarioPerfil{
     fecha_nacimiento?: string | null;
     patologia?: string | null;
 }
+
+export interface ActualizarPerfilPayload{
+    nombre: string;
+    apellidos: string;
+    email: string;
+    telefono: string;
+    fecha_nacimiento?: string | null;
+    patologia?: string | null;
+}

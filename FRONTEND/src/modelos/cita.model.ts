@@ -13,3 +13,17 @@ export interface Cita {
     estado: EstadoCita;
     precio: number;
 }
+
+export interface CrearCitaPayload{
+    fecha: string;
+    hora: string;
+    nota: string | null;
+    servicio_id: number;
+    profesional_id: number;
+}
+
+//Respuesta de creación
+export interface CrearCitaRespuesta{
+    message: string;
+    citaId: number;
+}

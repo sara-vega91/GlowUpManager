@@ -1,0 +1,38 @@
+.historial {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.historial h3 {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	color: #0f172a;
+}
+
+.historial ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+
+.historial li {
+	padding: 0.55rem 0.65rem;
+	border: 1px solid #dbeafe;
+	border-left: 4px solid #60a5fa;
+	border-radius: 10px;
+	background: #f8fbff;
+	color: #334155;
+	font-size: 0.9rem;
+	line-height: 1.35;
+}
+
+.historial p {
+	margin: 0;
+	color: #64748b;
+}

@@ -1,6 +1,9 @@
 <div class="registro-page">
   <!-- Formulario de registros -->
   <form [formGroup]="registroForm" (ngSubmit)="onSubmit()">
+    <h2 class="auth-title">Crear cuenta</h2>
+    <p class="auth-subtitle">Registra tus datos para reservar tus proximas citas.</p>
+
     <!-- nombre -->
     <label for="nombre"> Nombre </label>
     <input type="text" formControlName="nombre" />
@@ -76,15 +79,15 @@
 
     <!-- Mensaje de error -->
     @if (errorMensaje) {
-      <small>{{ errorMensaje }}</small>
+      <small class="error-message">{{ errorMensaje }}</small>
     }
 
     <!-- Mensaje de éxito -->
     @if (exitoMensaje) {
-      <small>{{ exitoMensaje }}</small>
+      <small class="success-message">{{ exitoMensaje }}</small>
     }
 
-    <span>
+    <span class="auth-switch">
       ¿Ya tienes cuenta?
       <a routerLink="/login"> Inicia sesión</a>
     </span>

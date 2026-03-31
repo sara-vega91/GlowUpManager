@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LoginRespuesta, RegistroDeUsuario, RegistroRespuesta, UsuarioPerfil} from '../../modelos/usuario.model';
+import { ActualizarPerfilPayload, LoginRespuesta, RegistroDeUsuario, RegistroRespuesta, UsuarioPerfil} from '../../modelos/usuario.model';
+import { observableToBeFn } from 'rxjs/internal/testing/TestScheduler';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +25,7 @@ export class AuthService {
   });
 }
 
-//Registro tipado con modelo de entrada y salid
+//Registro de un usuario nuevo
 registro(datos: RegistroDeUsuario): Observable<RegistroRespuesta>{
   return this.httpClient.post<RegistroRespuesta>(`${this.API_URL}/registro`, datos);
 }
@@ -34,6 +35,10 @@ getPerfil(): Observable<UsuarioPerfil> {
   return this.httpClient.get<UsuarioPerfil>(`${this.API_URL}/me`);
 }
 
+//Actualizar el perfil del usuario
+actualizarPerfil(datos: ActualizarPerfilPayload): Observable<UsuarioPerfil>{
+  return this.httpClient.put<UsuarioPerfil>(`${this.API_URL}/me`, datos);
+}
 
 //Guarda el token en localStorage después del login
 guardarToken(token: string): void{

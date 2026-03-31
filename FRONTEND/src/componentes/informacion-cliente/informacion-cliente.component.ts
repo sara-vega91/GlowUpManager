@@ -1,4 +1,4 @@
-import { Component, EventEmitter, input, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { UsuarioPerfil } from '../../modelos/usuario.model';
 
 @Component({
@@ -25,5 +25,17 @@ export class InformacionClienteComponent {
   //Acción de cerrar sesión
   onLogout(): void{
     this.logout.emit();
+  }
+
+  // Formatea la fecha
+  formatearFecha(fecha?: string | null): string {
+    if (!fecha) return 'No indicada';
+
+    const date = new Date(fecha);
+    if (Number.isNaN(date.getTime())) {
+      return fecha;
+    }
+
+    return date.toLocaleDateString('es-ES');
   }
 }

@@ -20,6 +20,94 @@
     } @else if (errorPerfil) {
       <small> {{ errorPerfil }}</small>
     }
+
+    <!-- Edición del perfil -->
+
+    @if (mostrarFormularioEdicion) {
+      <form
+        class="form-edicion"
+        [formGroup]="perfilForm"
+        (ngSubmit)="onGuardarPerfil()"
+        ()
+      >
+        <h3>EDITAR DATOS PERSONALES:</h3>
+        <div class="campo">
+          <label for="nombre">Nombre:</label>
+          <input type="text" formControlName="nombre" />
+          @if (campoInvalido("nombre")) {
+            <small class="error"
+              >El nombre es obligatorio (min. 2 caracteres).</small
+            >
+          }
+        </div>
+
+        <div class="campo">
+          <label for="apellidos">Apellidos</label>
+          <input id="apellidos" type="text" formControlName="apellidos" />
+          @if (campoInvalido("apellidos")) {
+            <small class="error"
+              >Los apellidos son obligatorios (min. 2 caracteres).</small
+            >
+          }
+        </div>
+
+        <div class="campo">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" />
+          @if (campoInvalido("email")) {
+            <small class="error">Introduce un email valido.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="telefono">Telefono</label>
+          <input id="telefono" type="text" formControlName="telefono" />
+          @if (campoInvalido("telefono")) {
+            <small class="error">El telefono es obligatorio.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="fecha_nacimiento">Fecha de nacimiento</label>
+          <input
+            id="fecha_nacimiento"
+            type="date"
+            formControlName="fecha_nacimiento"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="patologia">Patologia (opcional)</label>
+          <textarea
+            id="patologia"
+            rows="3"
+            formControlName="patologia"
+          ></textarea>
+        </div>
+
+        @if (errorEdicionPerfil) {
+          <p class="mensaje error">{{ errorEdicionPerfil }}</p>
+        }
+
+        <div class="acciones-form">
+          <button type="submit" [disabled]="guardandoPerfil">
+            {{ guardandoPerfil ? "Guardando..." : "Guardar cambios" }}
+          </button>
+
+          <button
+            type="button"
+            class="secundario"
+            (click)="onCancelarEdicion()"
+            [disabled]="guardandoPerfil"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    }
+    @if (exitoEdicionPerfil) {
+      <p class="mensaje exito">{{ exitoEdicionPerfil }}</p>
+    }
   </section>
 
   <!-- Sección historial -->

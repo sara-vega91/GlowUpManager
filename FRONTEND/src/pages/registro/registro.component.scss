@@ -1,0 +1,133 @@
+.registro-page {
+	min-height: 100vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 1rem;
+	background:
+		radial-gradient(circle at 10% 85%, #bae6fd 0%, transparent 32%),
+		radial-gradient(circle at 90% 15%, #fed7aa 0%, transparent 30%),
+		linear-gradient(140deg, #f8fafc 0%, #fef9f3 100%);
+	font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.registro-page form {
+	width: 100%;
+	max-width: 560px;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1.5rem;
+	border-radius: 14px;
+	border: 1px solid #e5e7eb;
+	background: #ffffff;
+	box-shadow: 0 14px 38px rgba(15, 23, 42, 0.12);
+}
+
+.registro-page .auth-title {
+	margin: 0;
+	font-size: 1.55rem;
+	font-weight: 800;
+	color: #0f172a;
+}
+
+.registro-page .auth-subtitle {
+	margin: 0 0 0.25rem;
+	font-size: 0.9rem;
+	color: #64748b;
+}
+
+.registro-page label {
+	margin-top: 0.15rem;
+	font-size: 0.84rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: #334155;
+}
+
+.registro-page input {
+	width: 100%;
+	border: 1px solid #cbd5e1;
+	border-radius: 10px;
+	padding: 0.62rem 0.72rem;
+	font-size: 0.95rem;
+	color: #0f172a;
+	background: #fff;
+}
+
+.registro-page input:focus {
+	outline: none;
+	border-color: #2563eb;
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.registro-page small {
+	font-size: 0.78rem;
+	line-height: 1.25;
+	color: #b42318;
+}
+
+.registro-page .error-message {
+	background: #fef3f2;
+	border: 1px solid #fecdd3;
+	border-radius: 8px;
+	padding: 0.45rem 0.55rem;
+}
+
+.registro-page .success-message {
+	color: #166534;
+	background: #f0fdf4;
+	border: 1px solid #86efac;
+	border-radius: 8px;
+	padding: 0.45rem 0.55rem;
+}
+
+.registro-page button[type='submit'] {
+	margin-top: 0.55rem;
+	border: 0;
+	border-radius: 10px;
+	padding: 0.72rem 0.95rem;
+	font-weight: 700;
+	color: #fff;
+	background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+	cursor: pointer;
+}
+
+.registro-page button[type='submit']:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.registro-page span {
+	margin-top: 0.35rem;
+	font-size: 0.88rem;
+	color: #475569;
+}
+
+.registro-page .auth-switch {
+	display: block;
+	margin-top: 0.65rem;
+	padding-top: 0.65rem;
+	border-top: 1px solid #e2e8f0;
+}
+
+.registro-page a {
+	color: #1d4ed8;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.registro-page a:hover {
+	text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+	.registro-page {
+		padding: 0.7rem;
+	}
+
+	.registro-page form {
+		padding: 1rem;
+		max-width: 100%;
+	}
+}

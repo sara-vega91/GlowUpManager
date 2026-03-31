@@ -116,7 +116,7 @@ router.get('/me', authMiddleware, (req, res) => {
     const query = `
     SELECT usuario_id, nombre, apellidos, email, telefono, fecha_nacimiento, patologia
     FROM  usuarios
-    WHERE usuario_id
+    WHERE usuario_id = ?
     LIMIT 1
     `;
 
@@ -128,6 +128,116 @@ router.get('/me', authMiddleware, (req, res) => {
         }
 
         return res.json(results[0]); //Perfil de usuario autenticado
+    });
+});
+
+
+// ACTUALIZAR PERFIL DE USUARIO LOGUEADO    
+router.put('/me', authMiddleware, (req, res) => {
+    const userId = req.user.id;
+    const { nombre, apellidos, email, telefono, fecha_nacimiento, patologia } = req.body || {};
+
+    const nombreLimpio = String(nombre || '').trim();
+    const apellidosLimpio = String(apellidos || '').trim();
+    const emailLimpio = String(email || '').trim().toLowerCase();
+    const telefonoLimpio = String(telefono || '').trim();
+    const patologiaLimpia = String(patologia || '').trim() || null;
+
+    const normalizarFechaNacimiento = (valor) => {
+        if (!valor) return null;
+
+        if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
+            return valor.toISOString().slice(0, 10);
+        }
+
+        const texto = String(valor).trim();
+        if (!texto) return null;
+
+        // Si ya viene en formato YYYY-MM-DD lo aceptamos directamente.
+        if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
+            return texto;
+        }
+
+        // Si viene en formato ISO u otro parseable, lo convertimos a YYYY-MM-DD.
+        const fecha = new Date(texto);
+        if (!Number.isNaN(fecha.getTime())) {
+            return fecha.toISOString().slice(0, 10);
+        }
+
+        return '__INVALID_DATE__';
+    };
+
+    const fechaNacimientoNormalizada = normalizarFechaNacimiento(fecha_nacimiento);
+
+    // 1. Validación de campos obligatorios
+    if (!nombreLimpio || !apellidosLimpio || !emailLimpio || !telefonoLimpio) {
+        return res.status(400).json({ message: 'Faltan campos obligatorios' });
+    }
+
+    // Validación simple de email para evitar errores de BD por formatos extraños.
+    if (!/^\S+@\S+\.\S+$/.test(emailLimpio)) {
+        return res.status(400).json({ message: 'Email inválido' });
+    }
+
+    if (fechaNacimientoNormalizada === '__INVALID_DATE__') {
+        return res.status(400).json({ message: 'Formato de fecha_nacimiento inválido' });
+    }
+
+    // 2. Verificamos que el email no pertenezca a otro usuario
+    const queryEmailDuplicado = `
+        SELECT usuario_id
+        FROM usuarios
+        WHERE email = ? AND usuario_id <> ?
+        LIMIT 1
+    `;
+
+    connection.query(queryEmailDuplicado, [emailLimpio, userId], (errEmail, emailResults) => {
+        if (errEmail) return res.status(500).json({ error: errEmail.message });
+
+        if (emailResults.length > 0) {
+            return res.status(409).json({ message: 'El email ya está registrado por otro usuario' });
+        }
+
+        // 3. Actualizamos los datos del usuario autenticado
+        const queryUpdate = `
+            UPDATE usuarios
+            SET nombre = ?, apellidos = ?, email = ?, telefono = ?, fecha_nacimiento = ?, patologia = ?
+            WHERE usuario_id = ?
+        `;
+
+        connection.query(
+            queryUpdate,
+            [
+                nombreLimpio,
+                apellidosLimpio,
+                emailLimpio,
+                telefonoLimpio,
+                fechaNacimientoNormalizada,
+                patologiaLimpia,
+                userId
+            ],
+            (errUpdate) => {
+                if (errUpdate) return res.status(500).json({ error: errUpdate.message });
+
+                // 4. Devolvemos el perfil actualizado para refrescar el frontend
+                const queryPerfil = `
+                    SELECT usuario_id, nombre, apellidos, email, telefono, fecha_nacimiento, patologia
+                    FROM usuarios
+                    WHERE usuario_id = ?
+                    LIMIT 1
+                `;
+
+                connection.query(queryPerfil, [userId], (errPerfil, results) => {
+                    if (errPerfil) return res.status(500).json({ error: errPerfil.message });
+
+                    if (!results || results.length === 0) {
+                        return res.status(404).json({ message: 'Usuario no encontrado' });
+                    }
+
+                    return res.json(results[0]);
+                });
+            }
+        );
     });
 });
 

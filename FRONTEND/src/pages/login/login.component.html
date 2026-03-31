@@ -1,6 +1,9 @@
 <div class="login-page">
   <!-- Vinculamos este formulario al FormGroup del componente -->
   <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <h2 class="auth-title">Iniciar sesion</h2>
+    <p class="auth-subtitle">Accede para gestionar tus citas y recordatorios.</p>
+
     <!-- Campo EMAIL -->
     <label for="email"> EMAIL: </label>
     <input type="email" formControlName="email" />
@@ -40,10 +43,10 @@
     <button type="submit" [disabled]="loginForm.invalid">LOGIN</button>
     <!-- Mensaje de error que viene del backend -->
     @if (errorMensaje) {
-      <small>{{ errorMensaje }}</small>
+      <small class="error-message">{{ errorMensaje }}</small>
     }
 
-    <div>
+    <div class="auth-switch">
       <span>¿Todavía no nos conoces?</span>
       <button type="button" routerLink="/register">REGISTRO</button>
     </div>
