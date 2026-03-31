@@ -1,125 +1,195 @@
-<section class="dashboard-page">
-  <!-- Seccion bienvenida -->
-  <section class="saludo">
-    @if (usuario) {
-      <h2>¡Hola {{ usuario.nombre }}!, ¿Agendamos tu siguiente cita?</h2>
-    } @else if (errorPerfil) {
-      <small>{{ errorPerfil }}</small>
-    }
-  </section>
+< class="dashboard-page">
+<!-- Seccion bienvenida -->
+<section class="saludo">
+  @if (usuario) {
+    <h2>¡Hola {{ usuario.nombre }}!, ¿Agendamos tu siguiente cita?</h2>
+  } @else if (errorPerfil) {
+    <small>{{ errorPerfil }}</small>
+  }
+</section>
 
-  <!-- Sección información de cliente -->
-  <section class="informacionCliente">
-    @if (usuario) {
-      <app-informacion-cliente
-        [usuario]="usuario"
-        (editar)="onEditarPerfil()"
-        (logout)="onLogout()"
-      >
-      </app-informacion-cliente>
-    } @else if (errorPerfil) {
-      <small> {{ errorPerfil }}</small>
-    }
+<!-- Sección información de cliente -->
+<section class="informacionCliente">
+  @if (usuario) {
+    <app-informacion-cliente
+      [usuario]="usuario"
+      (editar)="onEditarPerfil()"
+      (logout)="onLogout()"
+    >
+    </app-informacion-cliente>
+  } @else if (errorPerfil) {
+    <small> {{ errorPerfil }}</small>
+  }
 
-    <!-- Edición del perfil -->
+  <!-- Edición del perfil -->
 
-    @if (mostrarFormularioEdicion) {
-      <form
-        class="form-edicion"
-        [formGroup]="perfilForm"
-        (ngSubmit)="onGuardarPerfil()"
-        ()
-      >
-        <h3>EDITAR DATOS PERSONALES:</h3>
+  @if (mostrarFormularioEdicion) {
+    <form
+      class="form-edicion"
+      [formGroup]="perfilForm"
+      (ngSubmit)="onGuardarPerfil()"
+    >
+      <h3>EDITAR DATOS PERSONALES:</h3>
+      <div class="campo">
+        <label for="nombre">Nombre:</label>
+        <input type="text" formControlName="nombre" />
+        @if (campoInvalido("nombre")) {
+          <small class="error"
+            >El nombre es obligatorio (min. 2 caracteres).</small
+          >
+        }
+      </div>
+
+      <div class="campo">
+        <label for="apellidos">Apellidos</label>
+        <input id="apellidos" type="text" formControlName="apellidos" />
+        @if (campoInvalido("apellidos")) {
+          <small class="error"
+            >Los apellidos son obligatorios (min. 2 caracteres).</small
+          >
+        }
+      </div>
+
+      <div class="campo">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" />
+        @if (campoInvalido("email")) {
+          <small class="error">Introduce un email valido.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="telefono">Telefono</label>
+        <input id="telefono" type="text" formControlName="telefono" />
+        @if (campoInvalido("telefono")) {
+          <small class="error">El telefono es obligatorio.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="fecha_nacimiento">Fecha de nacimiento</label>
+        <input
+          id="fecha_nacimiento"
+          type="date"
+          formControlName="fecha_nacimiento"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="patologia">Patologia (opcional)</label>
+        <textarea
+          id="patologia"
+          rows="3"
+          formControlName="patologia"
+        ></textarea>
+      </div>
+
+      @if (errorEdicionPerfil) {
+        <p class="mensaje error">{{ errorEdicionPerfil }}</p>
+      }
+
+      <div class="acciones-form">
+        <button type="submit" [disabled]="guardandoPerfil">
+          {{ guardandoPerfil ? "Guardando..." : "Guardar cambios" }}
+        </button>
+
+        <button
+          type="button"
+          class="secundario"
+          (click)="onCancelarEdicion()"
+          [disabled]="guardandoPerfil"
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  }
+  @if (exitoEdicionPerfil) {
+    <p class="mensaje exito">{{ exitoEdicionPerfil }}</p>
+  }
+</section>
+
+<!-- Sección historial -->
+<section class="historial-citas">
+  @if (!errorHistorial) {
+    <app-historial-de-citas [citas]="citas"> </app-historial-de-citas>
+  } @else {
+    <small>{{ errorHistorial }}</small>
+  }
+</section>
+
+<!-- Sección para crear una nueva cita -->
+<section class="nueva-cita">
+  <button type="button" (click)="abrirModalNuevaCita()">
+    Añadir cita nueva
+  </button>
+</section>
+@if (mostrarModalNuevaCita) {
+  <div class="modal-overlay" (click)="cerrarModalNuevaCita()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h3>Nueva cita</h3>
+
+      <form [formGroup]="nuevaCitaForm" (ngSubmit)="guardarNuevaCita()">
         <div class="campo">
-          <label for="nombre">Nombre:</label>
-          <input type="text" formControlName="nombre" />
-          @if (campoInvalido("nombre")) {
-            <small class="error"
-              >El nombre es obligatorio (min. 2 caracteres).</small
-            >
-          }
+          <label> Servicio</label>
+          <select formControlName="servicio_id" (change)="onServicioCambia()">
+            <option [ngValue]="null">Selecciona un servicio</option>
+            @for (s of servicio; track s.servicio_id) {
+              <option [ngValue]="s.servicio_id">{{ s.nombre_servicio }}</option>
+            }
+          </select>
         </div>
 
         <div class="campo">
-          <label for="apellidos">Apellidos</label>
-          <input id="apellidos" type="text" formControlName="apellidos" />
-          @if (campoInvalido("apellidos")) {
-            <small class="error"
-              >Los apellidos son obligatorios (min. 2 caracteres).</small
-            >
-          }
+          <label> Profesional</label>
+          <select formControlName="profesional_id">
+            <option [ngValue]="null">Selecciona profesional</option>
+            @for (p of profesionales; track p.profesional_id) {
+              <option [ngValue]="p.profesional_id">
+                {{ p.nombre }} {{ p.apellido }}
+              </option>
+            }
+          </select>
         </div>
 
         <div class="campo">
-          <label for="email">Email</label>
-          <input id="email" type="email" formControlName="email" />
-          @if (campoInvalido("email")) {
-            <small class="error">Introduce un email valido.</small>
-          }
+          <label>Hora</label>
+          <input type="time" formControlName="hora" />
         </div>
 
         <div class="campo">
-          <label for="telefono">Telefono</label>
-          <input id="telefono" type="text" formControlName="telefono" />
-          @if (campoInvalido("telefono")) {
-            <small class="error">El telefono es obligatorio.</small>
-          }
+          <label>Nota (opcional)</label>
+          <textarea rows="3" formControlName="nota"></textarea>
         </div>
 
-        <div class="campo">
-          <label for="fecha_nacimiento">Fecha de nacimiento</label>
-          <input
-            id="fecha_nacimiento"
-            type="date"
-            formControlName="fecha_nacimiento"
-          />
-        </div>
+        <app-calendario
+          [fechaSeleccionada]="nuevaCitaForm.value.fecha ?? null"
+          (fechaSeleccionadaCambio)="onFechaSeleccionadaCambio($event)"
+        ></app-calendario>
 
-        <div class="campo">
-          <label for="patologia">Patologia (opcional)</label>
-          <textarea
-            id="patologia"
-            rows="3"
-            formControlName="patologia"
-          ></textarea>
-        </div>
-
-        @if (errorEdicionPerfil) {
-          <p class="mensaje error">{{ errorEdicionPerfil }}</p>
+        @if (errorNuevaCita) {
+          <p class="mensaje-error">{{ errorNuevaCita }}</p>
         }
 
         <div class="acciones-form">
-          <button type="submit" [disabled]="guardandoPerfil">
-            {{ guardandoPerfil ? "Guardando..." : "Guardar cambios" }}
+          <button type="submit" [disabled]="guardandoNuevaCita">
+            {{ guardandoNuevaCita ? "Guardando..." : "Crear cita" }}
           </button>
 
           <button
             type="button"
-            class="secundario"
-            (click)="onCancelarEdicion()"
-            [disabled]="guardandoPerfil"
+            class="secundarioi"
+            (click)="cerrarModalNuevaCita()"
           >
             Cancelar
           </button>
         </div>
       </form>
-    }
-    @if (exitoEdicionPerfil) {
-      <p class="mensaje exito">{{ exitoEdicionPerfil }}</p>
-    }
-  </section>
+    </div>
+  </div>
+}
 
-  <!-- Sección historial -->
-  <section class="historial-citas">
-    @if (!errorHistorial) {
-      <app-historial-de-citas [citas]="citas"> </app-historial-de-citas>
-    } @else {
-      <small>{{ errorHistorial }}</small>
-    }
-  </section>
-
-  <section class="citas-pendientes">
-    <app-citas-pendientes [citas]="citas"> </app-citas-pendientes>
-  </section>
+<!-- Sección de citas pendientes -->
+<section class="citas-pendientes">
+  <app-citas-pendientes [citas]="citas"> </app-citas-pendientes>
 </section>

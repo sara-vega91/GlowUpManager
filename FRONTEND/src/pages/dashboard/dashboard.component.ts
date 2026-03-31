@@ -8,13 +8,14 @@ import { ApiService } from '../../servicios/api/api.service';
 import { Cita, CrearCitaPayload } from '../../modelos/cita.model';
 import { CitasPendientesComponent } from '../../componentes/citas-pendientes/citas-pendientes.component';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Calendario } from '../../modelos/calendario.model';
+import { CalendarioComponent } from '../../componentes/calendario/calendario.component';
 import { Profesional, Servicio } from '../../modelos/servicio.model';
+
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [InformacionClienteComponent, HistorialDeCitasComponent, CitasPendientesComponent, ReactiveFormsModule],
+  imports: [InformacionClienteComponent, HistorialDeCitasComponent, CitasPendientesComponent, ReactiveFormsModule, CalendarioComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -31,16 +32,26 @@ export class DashboardComponent implements OnInit{
 
   //Variables
   citas: Cita[] = [];
+  servicio: Servicio[] = [];
+  profesionales: Profesional[] = [];
+
+  //Variables de edición de perfil
   exitoEdicionPerfil = '';
   guardandoPerfil = false;
   mostrarFormularioEdicion = false;
+  errorEdicionPerfil ='';
+
+  //Variables de nueva cita
+  mostrarModalNuevaCita = false;
+  guardandoNuevaCita = false;
+  errorNuevaCita =  '';
+  exitoNuevaCita =  '';
 
   //Mensajes de error
   errorPerfil = '';
   errorHistorial = '';
-  errorEdicionPerfil ='';
-
-  //Formulario reactivo 
+  
+  //Formulario reactivo para perfil de usuario
   perfilForm = this.formBuilder.group({
     nombre: ['', [Validators.required, Validators.minLength(2)]],
     apellidos: ['', [Validators.required, Validators.minLength(2)]],
@@ -49,11 +60,21 @@ export class DashboardComponent implements OnInit{
     fecha_nacimiento: [''],
     patologia: ['']
   })
+
+  //Formulario para crear cita
+  nuevaCitaForm = this.formBuilder.group({
+    fecha: ['', [Validators.required]],
+    hora: ['', [Validators.required, Validators.pattern(/^([01]\d|2[0-3]):[0-5]\d$/)]],
+    nota: [''],
+    servicio_id: [null as number | null, [Validators.required]],
+    profesional_id: [null as number | null, [Validators.required]]
+  });
   
 
   ngOnInit(): void {
     this.cargarPerfil();
     this.cargarCitas();
+    this.cargarCatalogos();
   }
 
   // Cargamos el perfil del usuario
@@ -144,6 +165,95 @@ export class DashboardComponent implements OnInit{
       }
     });
   }
+
+  //Carga catálogos para el formulario de nueva cita
+  private cargarCatalogos(): void{
+    this.citasServices.getServicios().subscribe({
+      next:(res) => (this.servicio = res),
+      error: () => (this.errorNuevaCita = 'No se pudieron cargar los servicios')
+    });
+
+    this.citasServices.getProfesiones().subscribe({
+      next: (res) => (this.profesionales = res),
+      error: () => (this.errorNuevaCita = 'No se pudieron cargar los profesionales')
+    });
+  }
+
+    //Abre el modal y limpia mensajes anteriores
+    abrirModalNuevaCita(): void{
+      this.errorNuevaCita = '';
+      this.exitoNuevaCita = '';
+      this.mostrarModalNuevaCita = true;
+    }
+
+    //Cierra modal y resetea formulario
+    cerrarModalNuevaCita(): void{
+      this.mostrarModalNuevaCita = false;
+      this.nuevaCitaForm.reset({
+        fecha: '',
+        hora: '',
+        nota: '',
+        servicio_id: null,
+        profesional_id: null
+      });
+    }
+
+    //Recibe fecha elegida desde el componente Calendario
+    onFechaSeleccionadaCambio(fechaIso: string): void {
+      this.nuevaCitaForm.patchValue({fecha: fechaIso});
+    }
+
+    //Cuando se cambia el servicio, se autoseleccionada el profesional asignado a ese servicio
+    onServicioCambia(): void{
+      const servicioId = this.nuevaCitaForm.value.servicio_id;
+      const servicio = this.servicio.find((s) => s.servicio_id === Number(servicioId));
+
+      if(servicio){
+        this.nuevaCitaForm.patchValue({profesional_id: servicio.profesional_id});
+      }else{
+        this.nuevaCitaForm.patchValue({profesional_id: null});
+      }
+    }
+
+    //Envía la nueva cita al backend
+    guardarNuevaCita(): void{
+      this.errorNuevaCita = '';
+      this.exitoNuevaCita = '';
+
+      if(this.nuevaCitaForm.invalid){
+        this.nuevaCitaForm.markAllAsTouched();
+        this.errorNuevaCita = 'Revisa los campos de la nueva cita';
+        return;
+      }
+
+      const v = this.nuevaCitaForm.getRawValue();
+
+      const payload: CrearCitaPayload = {
+        fecha: String(v.fecha),
+        hora: String(v.hora),
+        nota: v.nota?.trim() ? v.nota.trim() : null,
+        servicio_id: Number(v.servicio_id),
+        profesional_id: Number(v.profesional_id)
+      };
+
+      this.guardandoNuevaCita = true;
+
+      this.citasServices.crearCita(payload).subscribe({
+        next: () => {
+          this.guardandoNuevaCita = false;
+          this.exitoNuevaCita = 'Cita creada correctamente.';
+          this.cerrarModalNuevaCita();
+          this.cargarCitas();
+        },
+        error: (err) => {
+          this.guardandoNuevaCita = false;
+          this.errorNuevaCita = err?.error?.message || 'No se pudo crear la cita';
+        }
+      });
+    }
+    
+  
+
 
   //Muestra error por campo en el HTML
   campoInvalido(campo: string): boolean {
