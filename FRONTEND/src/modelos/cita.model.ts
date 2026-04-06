@@ -9,7 +9,7 @@ export interface Cita {
     hora: string;
     nota: string | null;
     servicio_id: number;
-    profesional_id: number;
+    profesional_id: number | null;
     estado: EstadoCita;
     precio: number;
 }

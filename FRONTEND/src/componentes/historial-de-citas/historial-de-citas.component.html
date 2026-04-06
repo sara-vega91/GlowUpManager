@@ -12,8 +12,26 @@
     <ul>
       @for (cita of citasPaginadas; track cita.cita_id) {
         <li>
-          - {{ cita.servicio_id }} - {{ cita.fecha }} - {{ cita.hora }} -
-          {{ cita.estado }} - {{ cita.profesional_id }}
+          <p><strong>Fecha:</strong> {{ formatearFecha(cita.fecha) }}</p>
+          <p><strong>Hora:</strong> {{ formatearHora(cita.hora) }}</p>
+          <p>
+            <strong>Servicio:</strong> {{ getNombreServicio(cita.servicio_id) }}
+          </p>
+          <p>
+            <strong>Profesional:</strong>
+            {{ getNombreProfesional(cita.profesional_id, cita.servicio_id) }}
+          </p>
+          <p class="estado-linea">
+            <strong
+              >Estado:
+              <span
+                class="estado-badge"
+                [ngClass]="getClaseEstado(cita.estado)"
+              >
+                {{ getEtiquetaEstado(cita.estado) }}
+              </span>
+            </strong>
+          </p>
         </li>
       }
     </ul>

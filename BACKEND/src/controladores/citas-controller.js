@@ -1,8 +1,9 @@
 
-/* Controlador que gestiona el CRUD de citas */
+/* CRUD de citas */
 
 const db = require('../config/database');
 const Cita = require('../modelos/citas');
+
 
 const esFechaValida = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value || ''));
 const esHoraValida = (value) => /^\d{2}:\d{2}(:\d{2})?$/.test(String(value || ''));
@@ -18,81 +19,147 @@ const esFechaHoraActualOFutura = (fecha, hora) => {
     const horaNormalizada = String(hora).length === 5 ? `${hora}:00` : hora;
     const fechaHoraCita = new Date(`${fecha}T${horaNormalizada}`);
 
-    // Si por algún motivo la fecha/hora no puede parsearse, lo tratamos como inválido.
+    // Si la fecha/hora no es valida, devolvemos false.
     if (Number.isNaN(fechaHoraCita.getTime())) return false;
 
     return fechaHoraCita >= new Date();
 };
 
-// OBTENER EL HISTORIAL DE UN USUARIO AUTENTICADO
-// El usuario solo ve sus propias citas.
-exports.getCitas  = (req, res) => {
-    
-    // req.user.id viene del JWT verificado en authMiddleware.
-    // Si esta función se ejecuta, significa el token es válido y pertenece a un usuario.
-    const userId = req.user.id; 
+const normalizarHoraParaDate = (hora) => {
+    const valor = String(hora || '').trim();
+    if (!valor) return null;
+    if (valor.length === 5) return `${valor}:00`;
+    return valor;
+};
 
-    // Consulta SQL: SELECT todas las citas del usuario.
-    const query = `SELECT * FROM citas WHERE usuario_id = ? ORDER BY fecha DESC, hora DESC`;
+const normalizarFechaParaDate = (fecha) => {
+    if (!fecha) return null;
 
-    //Ejecuta la consulta
-    db.query(query, [userId], (err, results) => {
-        if(err) return res.status(500).json(err); // Error de la DB
-        res.json(results); //Lista de citas
+    // Si MySQL devuelve DATE como objeto Date, lo pasamos a YYYY-MM-DD local.
+    if (fecha instanceof Date && !Number.isNaN(fecha.getTime())) {
+        const anio = fecha.getFullYear();
+        const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+        const dia = String(fecha.getDate()).padStart(2, '0');
+        return `${anio}-${mes}-${dia}`;
+    }
+
+    const valor = String(fecha).trim();
+    if (!valor) return null;
+
+    // Si viene en formato ISO datetime, nos quedamos solo con la fecha.
+    if (valor.includes('T')) return valor.split('T')[0];
+    if (valor.includes(' ')) return valor.split(' ')[0];
+
+    return valor;
+};
+
+// En cada carga de citas, si la cita ya paso y no esta cancelada, se cambia automaticamente a completada.
+const esCitaVencidaNoCancelada = (cita) => {
+    const estado = String(cita.estado || '').trim().toLowerCase();
+    if (estado === 'cancelada' || estado === 'completada') return false;
+
+    const fechaNormalizada = normalizarFechaParaDate(cita.fecha);
+    const horaNormalizada = normalizarHoraParaDate(cita.hora);
+    if (!fechaNormalizada || !horaNormalizada) return false;
+
+    const fechaHoraCita = new Date(`${fechaNormalizada}T${horaNormalizada}`);
+    if (Number.isNaN(fechaHoraCita.getTime())) return false;
+
+    const ahora = new Date();
+    const vencida = fechaHoraCita < ahora;
+
+    return vencida;
+};
+
+const actualizarVencidasEnResultados = (userId, citas, callback) => {
+    const idsVencidas = citas
+        .filter(esCitaVencidaNoCancelada)
+        .map((cita) => Number(cita.cita_id));
+
+    if (idsVencidas.length === 0) return callback(null, citas);
+
+    const updateQuery = `
+        UPDATE citas
+        SET estado = 'completada'
+        WHERE usuario_id = ?
+        AND cita_id IN (?)`;
+
+    db.query(updateQuery, [userId, idsVencidas], (err) => {
+        if (err) return callback(err);
+
+        const idsSet = new Set(idsVencidas);
+        const citasActualizadas = citas.map((cita) => {
+            if (idsSet.has(Number(cita.cita_id))) {
+                return { ...cita, estado: 'completada' };
+            }
+            return cita;
+        });
+
+        return callback(null, citasActualizadas);
     });
 };
 
-// OBTENER UNA CITA ESPECÍFICA POR SU ID
-// El acceso se valida por AMBAS: solo el propietario puede ver su cita.
+// DEVUELVE LA LISTA DE CITAS
+exports.getCitas  = (req, res) => {
+    const userId = req.user.id; 
+
+    // Consulta de citas del usuario.
+    const query = `SELECT * FROM citas WHERE usuario_id = ? ORDER BY fecha DESC, hora DESC`;
+    db.query(query, [userId], (err, results) => {
+        if (err) return res.status(500).json(err);
+
+        actualizarVencidasEnResultados(userId, results, (errUpdate, resultsActualizados) => {
+            if (errUpdate) return res.status(500).json(errUpdate);
+            return res.json(resultsActualizados);
+        });
+    });
+};
+
+//  DEVUELVE UNA CITA CONCRETA DEL USUARIO QUE YA EXISTE
 exports.getCitaId = (req, res) => {
 
-    // cita_id viene de URL: GET /citas/:id
     const citaId = req.params.id;
 
-    // Validación temprana: rechaza IDs inválidas antes de tocar BD.
+    // Validacion basica del id.
     if (!esNumeroPositivo(citaId)) {
         return res.status(400).json({ message: 'Id de cita inválido' });
     }
 
-    // usuario_id viene del JWT verificado en authMiddleware.
     const userId = req.user.id;
 
-    // RELACIÓN: WHERE cita_id = ? AND usuario_id = ?
-    // Ambas condiciones deben cumplirse:
-    // 1. La cita existe (cita_id es válido).
-    // 2. La cita pertenece a este usuario (usuario_id coincide).
-    // Si cualquiera falla, la cita no aparece en resultados (privacidad).
+    // Solo busca la cita si pertenece al usuario.
     const query = `SELECT * FROM citas WHERE cita_id = ? AND usuario_id = ?`;
 
     db.query(query, [citaId, userId], (err, results) => {
-        if(err) return res.status(500).json(err);
+        if (err) return res.status(500).json(err);
+        if (results.length === 0) return res.status(404).json({message: 'Cita no encontrada'});
 
-        // results.length === 0 puede significar:
-        // a) Cita no existe en la BD.
-        // b) Cita existe pero usuario_id no coincide (no es el propietario).
-        // En ambos casos, responder 404 es correcto: desde el punto de vista del cliente,
-        // la cita no existe o no tiene permiso de acceso.
-        if(results.length === 0)
-            return res.status(404).json({message: "Cita no encontrada"});
+        const cita = results[0];
+        if (!esCitaVencidaNoCancelada(cita)) {
+            return res.json(cita);
+        }
 
-        // Si pasa las dos validaciones (ID + usuario), devuelve la cita completa.
-        res.json(results[0]);
-    });             
+        const updateQuery = `
+            UPDATE citas
+            SET estado = 'completada'
+            WHERE cita_id = ? AND usuario_id = ?`;
+
+        db.query(updateQuery, [citaId, userId], (errUpdate) => {
+            if (errUpdate) return res.status(500).json(errUpdate);
+            return res.json({ ...cita, estado: 'completada' });
+        });
+    });
 };
 
-// CREAR CITA NUEVA
+// CREA UNA NUEVA CITA
 exports.crearCita = (req, res) => {
 
-    //id del usuario autenticado
     const userId = req.user.id;
-
-    
-    // El backend obtiene el precio real solo desde tabla servicios
   
     const body = req.body || {};
     const { fecha, hora, nota, servicio_id, profesional_id } = body;
 
-    //Validaciones
+    // Validaciones basicas.
     if (!fecha || !hora || !servicio_id || !profesional_id) {
         return res.status(400).json({ message: 'Faltan campos obligatorios' });
     }
@@ -105,7 +172,7 @@ exports.crearCita = (req, res) => {
         return res.status(400).json({ message: 'Formato de hora inválido ' });
     }
 
-    // Evita reservar citas en una fecha/hora ya pasada.
+    // No permite crear citas en el pasado.
     if (!esFechaHoraActualOFutura(fecha, hora)) {
         return res.status(400).json({ message: 'No se puede crear una cita en fecha/hora pasada' });
     }
@@ -114,24 +181,18 @@ exports.crearCita = (req, res) => {
         return res.status(400).json({ message: 'servicio_id y profesional_id no son correctos' });
     }
 
-
-    // Consultamos la tabla servicios para obtener datos oficiales.
-    // Lo que extraemos:
-    //   - precio: El REAL del servicio
-    //   - profesional_id: El profesional que oficialmente ofrece este servicio.
+    // Busca precio y profesional del servicio.
     const datosServicioQuery = `SELECT precio, profesional_id FROM servicios WHERE servicio_id = ? LIMIT 1`;
 
     db.query(datosServicioQuery, [servicio_id], (errorServicio, servicioRows) => {
         if (errorServicio) return res.status(500).json(errorServicio);
 
-        // Si no existe el servicio, no podemos crear la cita.
+        // El servicio debe existir.
         if (!servicioRows || servicioRows.length === 0) {
             return res.status(400).json({ message: 'El servicio indicado no existe' });
         }
 
-        // cada servicio está asignado a un profesional específico en la BD.
-        // El cliente envía profesional_id. Validamos que coincida con el oficial del servicio.
-        // Esto PREVIENE reservas incoherentes
+        // Valida que el profesional pertenezca al servicio.
         const profesionalDelServicio = Number(servicioRows[0].profesional_id);
         if (profesionalDelServicio !== Number(profesional_id)) {
             return res.status(400).json({ message: 'El profesional no corresponde al servicio seleccionado' });
@@ -139,15 +200,10 @@ exports.crearCita = (req, res) => {
 
         const precioServicio = Number(servicioRows[0].precio);
 
-
-        // Construimos el objeto Cita con datos validados:
-        // - userId: del JWT (usuario autenticado).
-        // - servicio_id: del cliente, pero ya validado que existe.
-        // - profesional_id: del cliente, pero ya validado que coincide con el servicio.
-        // - precio: REAL, obtenido de servicios, no del cliente.
+        // Construye la cita con estado pendiente.
         const nuevaCita = new Cita(
-            null, // cita_id 
-            userId,  // usuario_id: el dueño de esta cita
+            null,
+            userId,
             fecha,
             hora,
             nota,
@@ -157,11 +213,7 @@ exports.crearCita = (req, res) => {
             precioServicio  
         );
 
-// 4) INSERT con RELACIONES establecidas:
-        // - usuario_id → usuarios (propietario de la cita).
-        // - servicio_id → servicios (servicio reservado).
-        // - profesional_id → profesionales (vía relación con servicio).
-        // - precio → el real de servicios (inmutable desde cliente).
+        // Inserta la cita en base de datos.
         const query =
             `INSERT INTO citas (usuario_id, fecha, hora, nota, servicio_id, profesional_id, estado, precio)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
@@ -189,14 +241,10 @@ exports.crearCita = (req, res) => {
     });
     };
 
-// MODIFICAR UNA CITA   
-
-// Solo el propietario puede modificar su cita.
+// ACTUALIZA UNA CITA
 exports.modificarCita = (req, res) => {
 
-    // cita_id viene de URL: PUT /citas/:id
     const citaId = req.params.id;
-    // usuario_id viene del JWT (usuario autenticado).
     const userId = req.user.id;
     const {fecha, hora, nota, estado } = req.body ||{};
     const estadoNormalizado = normalizarEstado(estado);
@@ -225,9 +273,7 @@ exports.modificarCita = (req, res) => {
         return res.status(400).json({ message: 'No se puede actualizar una cita a fecha/hora pasada' });
     }
 
-// UPDATE con condiciones de SEGURIDAD:
-    // WHERE cita_id = ? AND usuario_id = ?
-    // Si la cita no existe O no pertenece al usuario, NO se actualiza nada.
+    // Solo actualiza si la cita pertenece al usuario.
     const query = 
         `UPDATE citas SET fecha = ?, hora = ?,  nota = ?, estado = ?
         WHERE cita_id = ? AND usuario_id = ?`;
@@ -251,23 +297,18 @@ exports.modificarCita = (req, res) => {
     });
 };
 
-// ELIMINAR CITA
-// Solo el propietario puede cancelar su cita.
+// ELIMINA UNA CITA DE USUARIO  
 exports.eliminarCita = (req, res) => {
 
-    // cita_id viene de URL: DELETE /citas/:id
     const citaId = req.params.id;
-    // usuario_id viene del JWT (usuario autenticado).
     const userId = req.user.id;
 
-    // Validación temprana: rechaza ID inválida antes de tocar BD.
+    // Validacion basica del id.
     if (!esNumeroPositivo(citaId)) {
         return res.status(400).json({ message: 'Id de cita inválido' });
     }
 
-    // Primero comprobamos si la cita existe, para poder diferenciar:
-    // - 404: la cita no existe
-    // - 403: existe, pero pertenece a otro usuario
+    // Primero comprueba existencia y propietario.
     const existeQuery = 'SELECT cita_id, usuario_id FROM citas WHERE cita_id = ? LIMIT 1';
 
     db.query(existeQuery, [citaId], (errExiste, rowsExiste) => {

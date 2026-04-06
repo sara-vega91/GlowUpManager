@@ -1,8 +1,17 @@
 import { HttpInterceptorFn } from '@angular/common/http';
+import { inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 
 //El INTERCEPTOR añade el token JWT a las peticiones HTTP
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+
+  const platformId = inject(PLATFORM_ID);
+
+  // En SSR/hidratacion no existe localStorage.
+  if (!isPlatformBrowser(platformId)) {
+    return next(req);
+  }
 
   //Leemos el token guardado en LocalStorage
   const token = localStorage.getItem('token');

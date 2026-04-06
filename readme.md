@@ -5,10 +5,12 @@ PARA ARRANCAR LA APLICACIÓN
   1. Instalar Node.js
   2. Instalar Angular CLI
   3. Importar la base de datos en MySQL
-  4. Ejecutar backend:
+  4. Ejecutar backend (desde la carpeta BACKEND):
+     cd BACKEND
      npm install
-     node app.js
+     npm start
   
-  5. Ejecutar frontend:
+  5. Ejecutar frontend (desde la carpeta FRONTEND):
+     cd FRONTEND
      npm install
-     ng serve
+     npm start

@@ -20,6 +20,7 @@
 .saludo,
 .informacionCliente,
 .historial-citas,
+.nueva-cita,
 .citas-pendientes {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -35,19 +36,100 @@
 
 .informacionCliente {
   grid-area: info;
-  align-self: stretch;
-  display: grid;
-  gap: 0.9rem;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .historial-citas {
   grid-area: historial;
   min-height: 360px;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.historial-citas button.secundario {
+  justify-self: start;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+.historial-citas button.secundario:hover:not(:disabled) {
+  background: #eef2ff;
+  border-color: #c7d2fe;
 }
 
 .citas-pendientes {
   grid-area: pendientes;
   min-height: 190px;
+}
+
+.nueva-cita {
+  grid-area: nueva;
+  display: grid;
+  gap: 0.9rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+
+.nueva-cita h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.08rem;
+  letter-spacing: 0.02em;
+}
+
+.nueva-cita form {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.85rem;
+  border: 1px solid #dbe8f5;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.nueva-cita .campo {
+  gap: 0.35rem;
+}
+
+.nueva-cita .campo label {
+  color: #334155;
+  font-weight: 700;
+}
+
+.nueva-cita input,
+.nueva-cita select,
+.nueva-cita textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.6rem 0.72rem;
+  font-size: 0.94rem;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nueva-cita textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.nueva-cita input:focus,
+.nueva-cita select:focus,
+.nueva-cita textarea:focus {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+.nueva-cita .acciones-form {
+  margin-top: 0.15rem;
+}
+
+.nueva-cita .acciones-form button {
+  min-width: 120px;
 }
 
 .saludo h2 {
@@ -70,24 +152,25 @@ app-citas-pendientes {
 
 /* Formulario de edición */
 .form-edicion {
-  margin-top: 0.25rem;
+  margin-top: 0;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 0.9rem;
-  background: #f8fafc;
+  padding: 0.75rem;
+  background: #ffffff;
   display: grid;
-  gap: 0.75rem;
+  gap: 0.5rem;
+  width: 100%;
 }
 
 .form-edicion h3 {
-  margin: 0 0 0.3rem;
+  margin: 0 0 0.15rem;
   font-size: 1.02rem;
   color: #0f172a;
 }
 
 .campo {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.2rem;
 }
 
 .campo label {
@@ -100,8 +183,8 @@ app-citas-pendientes {
 .campo textarea {
   border: 1px solid #cbd5e1;
   border-radius: 10px;
-  padding: 0.62rem 0.7rem;
-  font-size: 0.94rem;
+  padding: 0.52rem 0.68rem;
+  font-size: 0.93rem;
   color: #0f172a;
   background: #ffffff;
   outline: none;
@@ -115,8 +198,9 @@ app-citas-pendientes {
 
 .acciones-form {
   display: flex;
-  gap: 0.55rem;
+  gap: 0.45rem;
   flex-wrap: wrap;
+  margin-top: 0.1rem;
 }
 
 .acciones-form button {
@@ -141,6 +225,14 @@ app-citas-pendientes {
 .acciones-form .secundario {
   background: #e2e8f0;
   color: #1e293b;
+}
+
+.historial-citas app-historial-de-citas {
+  margin-top: 0.1rem;
+}
+
+.informacionCliente app-informacion-cliente {
+  margin-bottom: 0;
 }
 
 .mensaje {
@@ -168,6 +260,7 @@ app-citas-pendientes {
 
   .informacionCliente,
   .historial-citas,
+  .nueva-cita,
   .citas-pendientes {
     min-height: auto;
   }
@@ -175,60 +268,4 @@ app-citas-pendientes {
   .saludo h2 {
     font-size: 1.2rem;
   }
-}
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-/* Modal card */
-.modal-card {
-  background: white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  width: 90%;
-  max-width: 500px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
-  z-index: 1001;
-}
-
-.modal-card h3 {
-  margin: 0 0 1rem;
-  font-size: 1.3rem;
-  color: #0f172a;
-}
-
-/* Sección de botón nueva cita */
-.nueva-cita {
-  grid-area: nueva;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 1rem;
-}
-
-.nueva-cita button {
-  width: 100%;
-  padding: 0.75rem;
-  background: linear-gradient(135deg, #0ea5e9, #06b6d4);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-weight: 700;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.nueva-cita button:hover {
-  filter: brightness(1.1);
 }

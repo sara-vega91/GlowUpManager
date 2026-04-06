@@ -8,14 +8,13 @@ import { ApiService } from '../../servicios/api/api.service';
 import { Cita, CrearCitaPayload } from '../../modelos/cita.model';
 import { CitasPendientesComponent } from '../../componentes/citas-pendientes/citas-pendientes.component';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { CalendarioComponent } from '../../componentes/calendario/calendario.component';
 import { Profesional, Servicio } from '../../modelos/servicio.model';
 
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [InformacionClienteComponent, HistorialDeCitasComponent, CitasPendientesComponent, ReactiveFormsModule, CalendarioComponent],
+  imports: [InformacionClienteComponent, HistorialDeCitasComponent, CitasPendientesComponent, ReactiveFormsModule],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -42,10 +41,11 @@ export class DashboardComponent implements OnInit{
   errorEdicionPerfil ='';
 
   //Variables de nueva cita
-  mostrarModalNuevaCita = false;
   guardandoNuevaCita = false;
   errorNuevaCita =  '';
   exitoNuevaCita =  '';
+  fechaMinimaHoy = this.obtenerFechaHoyIso();
+  profesionalSeleccionadoNombre = '';
 
   //Mensajes de error
   errorPerfil = '';
@@ -99,6 +99,11 @@ export class DashboardComponent implements OnInit{
         this.errorHistorial = err?.error?.message || 'No se pudo cargar el historial';
       }
     });
+  }
+
+  onRefrescarHistorial(): void {
+    this.errorHistorial = '';
+    this.cargarCitas();
   }
 
   //Abre el formulario y precarga los datos actuales del usuario
@@ -174,21 +179,17 @@ export class DashboardComponent implements OnInit{
     });
 
     this.citasServices.getProfesiones().subscribe({
-      next: (res) => (this.profesionales = res),
+      next: (res) => {
+        this.profesionales = res;
+        this.actualizarProfesionalSeleccionado();
+      },
       error: () => (this.errorNuevaCita = 'No se pudieron cargar los profesionales')
     });
   }
 
-    //Abre el modal y limpia mensajes anteriores
-    abrirModalNuevaCita(): void{
-      this.errorNuevaCita = '';
-      this.exitoNuevaCita = '';
-      this.mostrarModalNuevaCita = true;
-    }
-
-    //Cierra modal y resetea formulario
-    cerrarModalNuevaCita(): void{
-      this.mostrarModalNuevaCita = false;
+    //Resetea formulario de nueva cita
+    resetNuevaCitaForm(): void{
+      this.profesionalSeleccionadoNombre = '';
       this.nuevaCitaForm.reset({
         fecha: '',
         hora: '',
@@ -196,11 +197,6 @@ export class DashboardComponent implements OnInit{
         servicio_id: null,
         profesional_id: null
       });
-    }
-
-    //Recibe fecha elegida desde el componente Calendario
-    onFechaSeleccionadaCambio(fechaIso: string): void {
-      this.nuevaCitaForm.patchValue({fecha: fechaIso});
     }
 
     //Cuando se cambia el servicio, se autoseleccionada el profesional asignado a ese servicio
@@ -213,6 +209,21 @@ export class DashboardComponent implements OnInit{
       }else{
         this.nuevaCitaForm.patchValue({profesional_id: null});
       }
+
+      this.actualizarProfesionalSeleccionado();
+    }
+
+    private actualizarProfesionalSeleccionado(): void {
+      const profesionalId = this.nuevaCitaForm.value.profesional_id;
+      const profesional = this.profesionales.find((p) => p.profesional_id === Number(profesionalId));
+
+      if (!profesional) {
+        this.profesionalSeleccionadoNombre = '';
+        return;
+      }
+
+      const apellido = profesional.apellido || profesional.apellidos || '';
+      this.profesionalSeleccionadoNombre = `${profesional.nombre} ${apellido}`.trim();
     }
 
     //Envía la nueva cita al backend
@@ -242,7 +253,7 @@ export class DashboardComponent implements OnInit{
         next: () => {
           this.guardandoNuevaCita = false;
           this.exitoNuevaCita = 'Cita creada correctamente.';
-          this.cerrarModalNuevaCita();
+          this.resetNuevaCitaForm();
           this.cargarCitas();
         },
         error: (err) => {
@@ -252,6 +263,15 @@ export class DashboardComponent implements OnInit{
       });
     }
     
+    //Obtener la fecha
+    private obtenerFechaHoyIso(): string {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dia = String(hoy.getDate()).padStart(2, '0');
+
+      return `${anio}-${mes}-${dia}`;
+  }
   
 
 
@@ -266,5 +286,7 @@ export class DashboardComponent implements OnInit{
     this.authService.logout();
     this.router.navigate(['/login']);
   }
+
+
 
 }

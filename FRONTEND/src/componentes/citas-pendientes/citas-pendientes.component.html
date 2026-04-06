@@ -1,13 +1,19 @@
 <section class="citas-pendientes">
   <h3>RECORDATORIOS (próximos 7 días)</h3>
 
-  @if (citasPendientesEnUnaSemana().length > 0) {
+  @if (citasPendientesSemana.length > 0) {
     <ul>
-      @for (cita of citasPendientesEnUnaSemana(); track cita.cita_id) {
+      @for (cita of citasPendientesSemana; track cita.cita_id) {
         <li>
-          {{ cita.servicio_id }} -- quedan
-          {{ getDiasRestantes(cita.fecha) }} días.
+          {{ formatearFecha(cita.fecha) }} -
+          {{ getNombreServicio(cita.servicio_id) }} -
+          @if (getDiasRestantes(cita.fecha) === 0) {
+            <span class="mensaje-hoy">Tu cita es hoy, no te olvides</span>
+          } @else {
+            quedan {{ getDiasRestantes(cita.fecha) }} dias.
+          }
         </li>
+        
       }
     </ul>
   } @else {
@@ -16,6 +22,6 @@
 
   <div class="resumen">
     <p>Total de citas pendientes: {{ citas.length }}</p>
-    <p>Citas en la próxima semana: {{ citasPendientesEnUnaSemana().length }}</p>
+    <p>Citas en la próxima semana: {{ citasPendientesSemana.length }}</p>
   </div>
 </section>

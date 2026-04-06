@@ -3,7 +3,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ActualizarPerfilPayload, LoginRespuesta, RegistroDeUsuario, RegistroRespuesta, UsuarioPerfil} from '../../modelos/usuario.model';
-import { observableToBeFn } from 'rxjs/internal/testing/TestScheduler';
 
 @Injectable({
   providedIn: 'root'

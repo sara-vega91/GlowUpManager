@@ -13,4 +13,5 @@ export interface Profesional{
     profesional_id: number;
     nombre: string;
     apellido?: string;
+    apellidos?: string;
 }
