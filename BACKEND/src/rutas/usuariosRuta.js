@@ -62,8 +62,7 @@ router.post('/login', (req, res) => {
         });
     });
 });
-
-                            // REGISTRO
+                                // REGISTRO
 // Crea usuario nuevo guardando la contraseña como hash
 router.post('/registro', (req, res) => {
     const { nombre, apellidos, email, contrasenia, telefono, fecha_nacimiento, patologia  } = req.body;
@@ -108,7 +107,7 @@ router.post('/registro', (req, res) => {
     });
 })
 
-//PERFIL DE USUARIO AUTENTICADO
+                            //PERFIL DE USUARIO AUTENTICADO
 //Devuelve solo los datos del usuario que viene en el token
 router.get('/me', authMiddleware, (req, res) => {
     const userId = req.user.id; // El id sale del JWT validado por authMiddleware
@@ -132,7 +131,7 @@ router.get('/me', authMiddleware, (req, res) => {
 });
 
 
-// ACTUALIZAR PERFIL DE USUARIO LOGUEADO    
+                            // ACTUALIZAR PERFIL DE USUARIO LOGUEADO    
 router.put('/me', authMiddleware, (req, res) => {
     const userId = req.user.id;
     const { nombre, apellidos, email, telefono, fecha_nacimiento, patologia } = req.body || {};
@@ -238,6 +237,80 @@ router.put('/me', authMiddleware, (req, res) => {
                 });
             }
         );
+    });
+});
+
+
+                        //BORRAR CUENTA DE USUARIO
+router.delete('/me', authMiddleware, (req, res) => {
+    const userId = req.user.id;
+
+    connection.beginTransaction((err) => {
+        if (err) return res.status(500).json({ error: err.message });
+
+        // 1. Cancelar citas futuras pendientes
+        const queryCancelarCitas = `
+            UPDATE citas
+            SET estado = 'cancelada'
+            WHERE usuario_id = ?
+              AND estado = 'pendiente'
+              AND (
+                fecha > CURDATE()
+                OR (
+                  fecha = CURDATE()
+                  AND TIME(
+                    CASE
+                      WHEN CHAR_LENGTH(TRIM(hora)) = 5 THEN CONCAT(TRIM(hora), ':00')
+                      ELSE TRIM(hora)
+                    END
+                  ) >= CURRENT_TIME()
+                )
+              )
+        `;
+
+        connection.query(queryCancelarCitas, [userId], (errCitas) => {
+            if (errCitas) {
+                return connection.rollback(() => {
+                    res.status(500).json({ error: errCitas.message });
+                });
+            }
+
+            // 2. Anonimizar usuario para conservar trazabilidad sin permitir acceso con su email original
+            const queryAnonimizarUsuario = `
+                UPDATE usuarios
+                SET
+                    nombre = 'Usuario',
+                    apellidos = 'eliminado',
+                    email = CONCAT('eliminado+', usuario_id, '@deleted.local')
+                WHERE usuario_id = ?
+            `;
+
+            connection.query(queryAnonimizarUsuario, [userId], (errUsuario, resultUsuario) => {
+                if (errUsuario) {
+                    return connection.rollback(() => {
+                        res.status(500).json({ error: errUsuario.message });
+                    });
+                }
+
+                if (!resultUsuario || resultUsuario.affectedRows === 0) {
+                    return connection.rollback(() => {
+                        res.status(404).json({ message: 'Usuario no encontrado' });
+                    });
+                }
+
+                connection.commit((errCommit) => {
+                    if (errCommit) {
+                        return connection.rollback(() => {
+                            res.status(500).json({ error: errCommit.message });
+                        });
+                    }
+
+                    return res.json({
+                        message: 'Cuenta eliminada correctamente'
+                    });
+                });
+            });
+        });
     });
 });
 

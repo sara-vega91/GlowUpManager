@@ -7,14 +7,14 @@ import { HistorialDeCitasComponent } from '../../componentes/historial-de-citas/
 import { ApiService } from '../../servicios/api/api.service';
 import { Cita, CrearCitaPayload } from '../../modelos/cita.model';
 import { CitasPendientesComponent } from '../../componentes/citas-pendientes/citas-pendientes.component';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, Validators, FormsModule } from '@angular/forms';
 import { Profesional, Servicio } from '../../modelos/servicio.model';
 
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [InformacionClienteComponent, HistorialDeCitasComponent, CitasPendientesComponent, ReactiveFormsModule],
+  imports: [InformacionClienteComponent, HistorialDeCitasComponent, CitasPendientesComponent, ReactiveFormsModule, FormsModule],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -46,6 +46,13 @@ export class DashboardComponent implements OnInit{
   exitoNuevaCita =  '';
   fechaMinimaHoy = this.obtenerFechaHoyIso();
   profesionalSeleccionadoNombre = '';
+
+  //Variables de eliminar cuenta
+  mostrarModalEliminarCuenta = false;
+  mostrarModalConfirmarTexto = false;
+  textoEliminarCuenta = '';
+  errorEliminarCuenta = '';
+  eliminandoCuenta = false;
 
   //Mensajes de error
   errorPerfil = '';
@@ -280,6 +287,50 @@ export class DashboardComponent implements OnInit{
     const control = this.perfilForm.get(campo);
     return !!control && control.invalid && (control.touched  || control.dirty);
   }
+
+  //Métodos para borrar la cuenta de usuario
+  abrirEliminarCuenta(): void{
+    this.errorEliminarCuenta = '';
+    this.textoEliminarCuenta = '';
+    this.mostrarModalEliminarCuenta = true;
+  }
+
+  cerrarEliminarCuenta(): void{
+    this.mostrarModalEliminarCuenta = false;
+    this.mostrarModalConfirmarTexto = false;
+    this.textoEliminarCuenta = '';
+    this.errorEliminarCuenta = '';
+  }
+
+  confirmarPrimerPasoEliminar(): void{
+    this.mostrarModalEliminarCuenta = false;
+    this.mostrarModalConfirmarTexto = true;
+    this.textoEliminarCuenta = '';
+    this.errorEliminarCuenta = '';
+  }
+
+  eliminarCuentaFinal(): void{
+    if(this.textoEliminarCuenta.trim() !== 'ELIMINAR'){
+      this.errorEliminarCuenta = 'Debes escribir ELIMINAR para continuar.';
+      return;
+    }
+    this.eliminandoCuenta = true;
+
+    this.authService.borrarCuenta().subscribe({
+      next: () => {
+        this.eliminandoCuenta = false;
+        this.cerrarEliminarCuenta();
+        this.authService.logout();
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        this.eliminandoCuenta = false;
+        this.errorEliminarCuenta = err?.error?.message || 'No se pudo eliminar la cuenta';
+      }
+    });
+  }
+
+
 
   //Logout
   onLogout(): void{

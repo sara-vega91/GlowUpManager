@@ -62,4 +62,9 @@ logout(): void{
   localStorage.removeItem('token');
 }
 
+//Borrado de cuenta de usuario
+borrarCuenta(): Observable<{message: string}> {
+  return this.httpClient.delete<{message: string}>(`${this.API_URL}/me`);
+}
+
 }

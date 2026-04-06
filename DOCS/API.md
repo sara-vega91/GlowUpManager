@@ -8,7 +8,7 @@ API REST para gestion de usuarios, citas, servicios y profesionales.
 - Puerto backend: `3000`
 
 ## Autenticacion
-Las rutas de `citas` requieren JWT.
+Las rutas de `citas` y `usuarios/me` requieren JWT.
 
 Header requerido:
 
@@ -106,6 +106,77 @@ Respuestas:
 - `200 { "message": "Login correcto", "token": "..." }`
 - `400 { "message": "Falta email o contrasenia" }`
 - `401 { "message": "Credenciales invalidas" }`
+- `500 { "error": "..." }`
+
+#### `GET /usuarios/me` (protegido con JWT)
+Devuelve el perfil del usuario autenticado.
+
+Respuesta 200:
+
+```json
+{
+  "usuario_id": 1,
+  "nombre": "Ana",
+  "apellidos": "Lopez",
+  "email": "ana@mail.com",
+  "telefono": "600123123",
+  "fecha_nacimiento": "1998-03-20",
+  "patologia": "ninguna"
+}
+```
+
+Respuestas:
+
+- `404 { "message": "Usuario no encontrado" }`
+- `401` errores de token
+- `500 { "error": "..." }`
+
+#### `PUT /usuarios/me` (protegido con JWT)
+Actualiza el perfil del usuario autenticado.
+
+Body requerido:
+
+```json
+{
+  "nombre": "Ana",
+  "apellidos": "Lopez",
+  "email": "ana@mail.com",
+  "telefono": "600123123",
+  "fecha_nacimiento": "1998-03-20",
+  "patologia": "ninguna"
+}
+```
+
+Respuestas:
+
+- `200` perfil actualizado
+- `400` por validacion de campos o formato de fecha/email
+- `404 { "message": "Usuario no encontrado" }`
+- `409 { "message": "El email ya esta registrado por otro usuario" }`
+- `401` errores de token
+- `500 { "error": "..." }`
+
+#### `DELETE /usuarios/me` (protegido con JWT)
+Elimina la cuenta del usuario autenticado a nivel funcional.
+
+Comportamiento actual:
+
+- Cancela citas futuras en estado `pendiente` (pasan a `cancelada`).
+- Anonimiza datos basicos del usuario para mantener trazabilidad historica.
+- La operacion se ejecuta en transaccion (`rollback` si algo falla).
+
+Respuesta 200:
+
+```json
+{
+  "message": "Cuenta eliminada correctamente"
+}
+```
+
+Respuestas:
+
+- `404 { "message": "Usuario no encontrado" }`
+- `401` errores de token
 - `500 { "error": "..." }`
 
 ---
