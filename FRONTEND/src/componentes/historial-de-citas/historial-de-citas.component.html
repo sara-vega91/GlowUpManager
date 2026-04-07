@@ -32,6 +32,23 @@
               </span>
             </strong>
           </p>
+
+          @if (esPendiente(cita.estado)) {
+            <div class="acciones-pendiente">
+              <button type="button" class="btn-editar" (click)="onEditar(cita)">
+                <span aria-hidden="true">&#9998;</span>
+                Editar
+              </button>
+              <button
+                type="button"
+                class="btn-cancelar"
+                (click)="onCancelar(cita)"
+              >
+                <span aria-hidden="true">&#10006;</span>
+                Cancelar
+              </button>
+            </div>
+          }
         </li>
       }
     </ul>

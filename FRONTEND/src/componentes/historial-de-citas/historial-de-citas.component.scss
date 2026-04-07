@@ -97,3 +97,34 @@
     flex-wrap: wrap;
   }
 }
+.acciones-pendiente {
+  margin-top: 0.55rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.acciones-pendiente button {
+  border: 0;
+  border-radius: 10px;
+  padding: 0.45rem 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.acciones-pendiente .btn-editar {
+  background: #0ea5e9;
+  color: #ffffff;
+}
+
+.acciones-pendiente .btn-cancelar {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.acciones-pendiente button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}

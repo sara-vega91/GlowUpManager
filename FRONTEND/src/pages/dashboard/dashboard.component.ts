@@ -5,7 +5,7 @@ import { ActualizarPerfilPayload, UsuarioPerfil } from '../../modelos/usuario.mo
 import { InformacionClienteComponent } from "../../componentes/informacion-cliente/informacion-cliente.component";
 import { HistorialDeCitasComponent } from '../../componentes/historial-de-citas/historial-de-citas.component';
 import { ApiService } from '../../servicios/api/api.service';
-import { Cita, CrearCitaPayload } from '../../modelos/cita.model';
+import { ActualizarCitaPayload, Cita, CrearCitaPayload } from '../../modelos/cita.model';
 import { CitasPendientesComponent } from '../../componentes/citas-pendientes/citas-pendientes.component';
 import { ReactiveFormsModule, FormBuilder, Validators, FormsModule } from '@angular/forms';
 import { Profesional, Servicio } from '../../modelos/servicio.model';
@@ -54,6 +54,19 @@ export class DashboardComponent implements OnInit{
   errorEliminarCuenta = '';
   eliminandoCuenta = false;
 
+  //Editar/cancelar citas pendientes
+  mostrarModalEditaraCita = false;
+  guardandoEdicionCita = false;
+  errorEditarCita = '';
+  exitoEditarCita = '';
+  citaSeleccionada: Cita | null = null;
+
+  //Variables para modal de confirmación de cancelación de cita
+  mostrarModalConfirmarCancelaCita = false;
+  citaAConfirmarCancelacion: Cita | null = null;
+  cancelandoCita = false;
+  errorCancelarCita = '';
+
   //Mensajes de error
   errorPerfil = '';
   errorHistorial = '';
@@ -77,7 +90,15 @@ export class DashboardComponent implements OnInit{
     profesional_id: [null as number | null, [Validators.required]]
   });
   
+  //Formulario para editar citas
+  editarCitaForm = this.formBuilder.group({
+    servicio_id: [null as number | null, [Validators.required]],
+    fecha: ['', [Validators.required]],
+    hora: ['', [Validators.required, Validators.pattern(/^([01]\d|2[0-3]):[0-5]\d$/)]],
+    nota: ['']
+  });
 
+  
   ngOnInit(): void {
     this.cargarPerfil();
     this.cargarCitas();
@@ -106,11 +127,6 @@ export class DashboardComponent implements OnInit{
         this.errorHistorial = err?.error?.message || 'No se pudo cargar el historial';
       }
     });
-  }
-
-  onRefrescarHistorial(): void {
-    this.errorHistorial = '';
-    this.cargarCitas();
   }
 
   //Abre el formulario y precarga los datos actuales del usuario
@@ -270,6 +286,127 @@ export class DashboardComponent implements OnInit{
       });
     }
     
+    //Edición de la cita en estado pendiente
+    abrirModalEditarCita(cita: Cita): void{
+      if( this.normalizarEstado(cita.estado) !== 'pendiente') return;
+
+      this.citaSeleccionada = cita;
+      this.errorEditarCita = '';
+
+      this.editarCitaForm.patchValue({
+        servicio_id: Number(cita.servicio_id),
+        fecha: String(cita.fecha),
+        hora: this.normalizarHora(cita.hora)
+      });
+
+      this.mostrarModalEditaraCita = true;
+    }
+
+    cerrarModalEditarCita(): void{
+      this.mostrarModalEditaraCita = false;
+      this.guardandoEdicionCita = false;
+      this.errorEditarCita = '';
+      this.citaSeleccionada = null;
+      this.editarCitaForm.reset({
+        servicio_id: null,
+        fecha: '',
+        hora: ''
+      });
+    }
+
+    guardarEdicionCitaPendiente(): void{
+      this.errorEditarCita = '';
+      this.exitoEditarCita = '';
+
+      if(!this.citaSeleccionada){
+        this.errorEditarCita = 'No hay cita seleccionada para editar.'
+        return;
+      }
+
+      if(this.editarCitaForm.invalid){
+        this.editarCitaForm.markAllAsTouched();
+        this.errorEditarCita = 'Revisa los campos de edición de la cita.';
+        return;
+      }
+
+      const values = this.editarCitaForm.getRawValue();
+      const payload: ActualizarCitaPayload = {
+        fecha: String(values.fecha),
+        hora: String(values.hora),
+        nota: this.citaSeleccionada.nota ?? null,
+        estado: 'pendiente',
+        servicio_id: Number(values.servicio_id)
+      };
+
+      this.guardandoEdicionCita = true;
+      this.citasServices.actualizarCita(this.citaSeleccionada.cita_id, payload).subscribe({
+        next: () => {
+          this.guardandoEdicionCita = false;
+          this.exitoEditarCita = 'Cita pendiente actualizada correctamente.';
+          this.cerrarModalEditarCita();
+          this.cargarCitas();
+        },
+        error: (err) => {
+          this.guardandoEdicionCita = false;
+          this.errorEditarCita = err?.error?.message || 'No se pudo actualizar la cita';
+        } 
+      });
+    }
+
+    // Abre modal de confirmación para cancelar una cita pendiente
+    cancelarCitaPendiente(cita: Cita): void{
+      if(this.normalizarEstado(cita.estado) !== 'pendiente') return;
+
+      this.citaAConfirmarCancelacion = cita;
+      this.errorCancelarCita = '';
+      this.mostrarModalConfirmarCancelaCita = true;
+    }
+
+    // Cierra el modal de confirmación
+    cerrarModalConfirmarCancelaCita(): void{
+      this.mostrarModalConfirmarCancelaCita = false;
+      this.cancelandoCita = false;
+      this.errorCancelarCita = '';
+      this.citaAConfirmarCancelacion = null;
+    }
+
+    // Confirma la cancelación y envía al backend
+    confirmarCancelacionCita(): void{
+      if(!this.citaAConfirmarCancelacion) return;
+
+      this.exitoEditarCita = '';
+      this.errorHistorial = '';
+      this.errorCancelarCita = '';
+      this.cancelandoCita = true;
+
+      this.citasServices.cancelarCita(this.citaAConfirmarCancelacion).subscribe({
+        next: () => {
+          this.cancelandoCita = false;
+          this.exitoEditarCita = 'Cita cancelada correctamente.';
+          this.cerrarModalConfirmarCancelaCita();
+          this.cargarCitas();
+        },
+        error: (err) => {
+          this.cancelandoCita = false;
+          this.errorCancelarCita = err?.error?.message || 'No se pudo cancelar la cita';
+        }
+      });
+    }
+
+    private normalizarEstado(estado: string): string{
+      const valor = String(estado || '').trim().toLowerCase();
+      if(valor === 'confirmada' || valor === 'confirmado') return 'completada';
+      if(valor === 'cancelado') return 'cancelada';
+      return valor;
+    }
+
+    private normalizarHora(hora: string): string{
+      const valor = String(hora || '').trim();
+      if(!valor) return '';
+      return valor.length >= 5 ? valor.slice(0 ,5) : valor;
+    }
+
+
     //Obtener la fecha
     private obtenerFechaHoyIso(): string {
       const hoy = new Date();

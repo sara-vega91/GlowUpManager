@@ -27,3 +27,12 @@ export interface CrearCitaRespuesta{
     message: string;
     citaId: number;
 }
+
+//Actualizar una cita
+export interface ActualizarCitaPayload{
+    fecha: string;
+    hora: string;
+    nota: string | null;
+    estado: EstadoCita;
+    servicio_id?: number;
+}

@@ -125,28 +125,39 @@
           </div>
         }
 
-        @if(mostrarModalConfirmarTexto){
+        @if (mostrarModalConfirmarTexto) {
           <div class="modal-overlay">
             <div class="modal-box">
               <h3>Escribe la palabra de confirmación</h3>
-              <p>Escribe la palabra <small>ELIMINAR</small> para borrar tu cuenta.</p>
+              <p>
+                Escribe la palabra <small>ELIMINAR</small> para borrar tu
+                cuenta.
+              </p>
 
               <input
                 type="text"
                 [(ngModel)]="textoEliminarCuenta"
                 [ngModelOptions]="{ standalone: true }"
                 placeholder="ELIMINAR"
-              >
+              />
 
-              @if(errorEliminarCuenta){
+              @if (errorEliminarCuenta) {
                 <p class="mensaje error">{{ errorEliminarCuenta }}</p>
               }
 
               <div class="acciones-form">
-                <button type="button" class="peligro" (click)="eliminarCuentaFinal()">
+                <button
+                  type="button"
+                  class="peligro"
+                  (click)="eliminarCuentaFinal()"
+                >
                   Eliminar definitivamente
                 </button>
-                <button type="button" class="secundario" (click)="cerrarEliminarCuenta()">
+                <button
+                  type="button"
+                  class="secundario"
+                  (click)="cerrarEliminarCuenta()"
+                >
                   Cancelar
                 </button>
               </div>
@@ -177,17 +188,19 @@
 
   <!-- Sección historial -->
   <section class="historial-citas">
-    <button type="button" class="secundario" (click)="onRefrescarHistorial()">
-      Refrescar historial
-    </button>
-
     @if (!errorHistorial) {
       <app-historial-de-citas
         [citas]="citas"
         [servicios]="servicio"
         [profesionales]="profesionales"
+        (editarPendiente)="abrirModalEditarCita($event)"
+        (cancelarPendiente)="cancelarCitaPendiente($event)"
       >
       </app-historial-de-citas>
+
+      @if (exitoEditarCita) {
+        <p class="mensaje exito">{{ exitoEditarCita }}</p>
+      }
     } @else {
       <small>{{ errorHistorial }}</small>
     }
@@ -266,4 +279,75 @@
     <app-citas-pendientes [citas]="citas" [servicios]="servicio">
     </app-citas-pendientes>
   </section>
+
+  <!-- Modal para editar cita pendiente -->
+  @if (mostrarModalEditaraCita) {
+    <div class="modal-overlay">
+      <div class="modal-box">
+        <h3>EDITAR CITA PENDIENTE</h3>
+
+        <form [formGroup]="editarCitaForm" (ngSubmit)="guardarEdicionCitaPendiente()">
+          <div class="campo">
+            <label>Servicio</label>
+            <select formControlName="servicio_id">
+              <option [ngValue]="null">Selecciona un servicio</option>
+              @for (s of servicio; track s.servicio_id) {
+                <option [ngValue]="s.servicio_id">{{ s.nombre_servicio }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="campo">
+            <label>Fecha</label>
+            <input type="date" formControlName="fecha" [min]="fechaMinimaHoy" />
+          </div>
+
+          <div class="campo">
+            <label>Hora</label>
+            <input type="time" formControlName="hora" />
+          </div>
+
+          <div class="campo">
+            <label>Notas (opcional)</label>
+            <textarea formControlName="nota" rows="3" placeholder="Añade notas sobre la cita"></textarea>
+          </div>
+
+          @if (errorEditarCita) {
+            <p class="mensaje error">{{ errorEditarCita }}</p>
+          }
+
+          <div class="acciones-form">
+            <button type="submit" [disabled]="guardandoEdicionCita">
+              {{ guardandoEdicionCita ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+            <button type="button" class="secundario" (click)="cerrarModalEditarCita()" [disabled]="guardandoEdicionCita">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal de confirmación para cancelar cita -->
+  @if (mostrarModalConfirmarCancelaCita) {
+    <div class="modal-overlay">
+      <div class="modal-box">
+        <p>¿Quieres cancelar la cita?</p>
+
+        <div class="acciones-form">
+          <button type="button" class="peligro" (click)="confirmarCancelacionCita()" [disabled]="cancelandoCita">
+            SI
+          </button>
+          <button type="button" class="secundario" (click)="cerrarModalConfirmarCancelaCita()" [disabled]="cancelandoCita">
+            NO
+          </button>
+        </div>
+
+        @if (errorCancelarCita) {
+          <p class="mensaje error">{{ errorCancelarCita }}</p>
+        }
+      </div>
+    </div>
+  }
 </section>

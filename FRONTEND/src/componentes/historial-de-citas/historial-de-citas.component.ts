@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges, EventEmitter, Output } from '@angular/core';
 import { Cita } from '../../modelos/cita.model';
 import { EstadoFiltro, FiltroComponent} from '../filtro/filtro.component';
 import { PaginacionComponent } from "../paginacion/paginacion.component";
@@ -20,6 +20,10 @@ export class HistorialDeCitasComponent implements OnChanges {
   @Input() citas: Cita[] = [];
   @Input() servicios: Servicio[] = [];
   @Input() profesionales: Profesional[] = [];
+
+  //Eventos que se emiten del componente hijo al padre
+  @Output() editarPendiente = new EventEmitter<Cita>();
+  @Output() cancelarPendiente = new EventEmitter<Cita>();
 
   //Estado actual del filtro
   estadoSeleccionado: EstadoFiltro = 'todas';
@@ -130,5 +134,17 @@ export class HistorialDeCitasComponent implements OnChanges {
   formatearHora(hora: string): string{
     if(!hora) return '';
     return hora.length >= 5 ? hora.slice(0, 5) : hora;
+  }
+
+  esPendiente(estado: string): boolean{
+    return this.normalizarEstado(estado) === 'pendiente';
+  }
+
+  onEditar(cita: Cita): void{
+    this.editarPendiente.emit(cita);
+  }
+
+  onCancelar(cita: Cita): void{
+    this.cancelarPendiente.emit(cita);
   }
 }

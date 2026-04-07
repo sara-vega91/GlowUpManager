@@ -53,6 +53,40 @@ const normalizarFechaParaDate = (fecha) => {
     return valor;
 };
 
+// Validar que el usuario no tenga otra cita en la misma fecha/hora (solapamiento)
+const validarSolapamientoCitas = (db, userId, fecha, hora, citaIdExcluir, callback) => {
+    const horaNormalizada = String(hora).length === 5 ? `${hora}:00` : hora;
+    
+    let query = `
+        SELECT cita_id FROM citas
+        WHERE usuario_id = ?
+        AND fecha = ?
+        AND hora = ?
+        AND estado != 'cancelada'`;
+    
+    const params = [userId, fecha, horaNormalizada];
+    
+    // Si estamos editando, excluir la cita actual
+    if (citaIdExcluir) {
+        query += ` AND cita_id != ?`;
+        params.push(citaIdExcluir);
+    }
+    
+    query += ` LIMIT 1`;
+    
+    db.query(query, params, (err, results) => {
+        if (err) {
+            return callback(err, null);
+        }
+        
+        if (results && results.length > 0) {
+            return callback(null, { solapamiento: true });
+        }
+        
+        return callback(null, { solapamiento: false });
+    });
+};
+
 // En cada carga de citas, si la cita ya paso y no esta cancelada, se cambia automaticamente a completada.
 const esCitaVencidaNoCancelada = (cita) => {
     const estado = String(cita.estado || '').trim().toLowerCase();
@@ -152,55 +186,22 @@ exports.getCitaId = (req, res) => {
 };
 
 // CREA UNA NUEVA CITA
-exports.crearCita = (req, res) => {
-
-    const userId = req.user.id;
-  
-    const body = req.body || {};
-    const { fecha, hora, nota, servicio_id, profesional_id } = body;
-
-    // Validaciones basicas.
-    if (!fecha || !hora || !servicio_id || !profesional_id) {
-        return res.status(400).json({ message: 'Faltan campos obligatorios' });
-    }
-
-    if (!esFechaValida(fecha)) {
-        return res.status(400).json({ message: 'Formato de fecha inválido (YYYY-MM-DD)' });
-    }
-
-    if (!esHoraValida(hora)) {
-        return res.status(400).json({ message: 'Formato de hora inválido ' });
-    }
-
-    // No permite crear citas en el pasado.
-    if (!esFechaHoraActualOFutura(fecha, hora)) {
-        return res.status(400).json({ message: 'No se puede crear una cita en fecha/hora pasada' });
-    }
-
-    if (!esNumeroPositivo(servicio_id) || !esNumeroPositivo(profesional_id)) {
-        return res.status(400).json({ message: 'servicio_id y profesional_id no son correctos' });
-    }
-
-    // Busca precio y profesional del servicio.
+const crearCitaDelServicio = (res, userId, fecha, hora, nota, servicio_id, profesional_id) => {
     const datosServicioQuery = `SELECT precio, profesional_id FROM servicios WHERE servicio_id = ? LIMIT 1`;
 
     db.query(datosServicioQuery, [servicio_id], (errorServicio, servicioRows) => {
         if (errorServicio) return res.status(500).json(errorServicio);
 
-        // El servicio debe existir.
         if (!servicioRows || servicioRows.length === 0) {
             return res.status(400).json({ message: 'El servicio indicado no existe' });
         }
 
-        // Valida que el profesional pertenezca al servicio.
         const profesionalDelServicio = Number(servicioRows[0].profesional_id);
         if (profesionalDelServicio !== Number(profesional_id)) {
             return res.status(400).json({ message: 'El profesional no corresponde al servicio seleccionado' });
         }
 
         const precioServicio = Number(servicioRows[0].precio);
-
-        // Construye la cita con estado pendiente.
         const nuevaCita = new Cita(
             null,
             userId,
@@ -210,13 +211,12 @@ exports.crearCita = (req, res) => {
             servicio_id,
             profesional_id,
             'pendiente',
-            precioServicio  
+            precioServicio
         );
 
-        // Inserta la cita en base de datos.
-        const query =
-            `INSERT INTO citas (usuario_id, fecha, hora, nota, servicio_id, profesional_id, estado, precio)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+        const query = `
+            INSERT INTO citas (usuario_id, fecha, hora, nota, servicio_id, profesional_id, estado, precio)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
 
         db.query(
             query,
@@ -239,7 +239,45 @@ exports.crearCita = (req, res) => {
             }
         );
     });
-    };
+};
+
+exports.crearCita = (req, res) => {
+    const userId = req.user.id;
+    const body = req.body || {};
+    const { fecha, hora, nota, servicio_id, profesional_id } = body;
+
+    if (!fecha || !hora || !servicio_id || !profesional_id) {
+        return res.status(400).json({ message: 'Faltan campos obligatorios' });
+    }
+
+    if (!esFechaValida(fecha)) {
+        return res.status(400).json({ message: 'Formato de fecha inválido (YYYY-MM-DD)' });
+    }
+
+    if (!esHoraValida(hora)) {
+        return res.status(400).json({ message: 'Formato de hora inválido' });
+    }
+
+    if (!esFechaHoraActualOFutura(fecha, hora)) {
+        return res.status(400).json({ message: 'No se puede crear una cita en fecha/hora pasada' });
+    }
+
+    if (!esNumeroPositivo(servicio_id) || !esNumeroPositivo(profesional_id)) {
+        return res.status(400).json({ message: 'servicio_id y profesional_id no son correctos' });
+    }
+
+    validarSolapamientoCitas(db, userId, fecha, hora, null, (errSolapamiento, resultadoSolapamiento) => {
+        if (errSolapamiento) {
+            return res.status(500).json({ error: errSolapamiento.message });
+        }
+
+        if (resultadoSolapamiento.solapamiento) {
+            return res.status(409).json({ message: 'Ya tienes una cita agendada a esa fecha y hora' });
+        }
+
+        crearCitaDelServicio(res, userId, fecha, hora, nota, servicio_id, profesional_id);
+    });
+};
 
 // ACTUALIZA UNA CITA
 exports.modificarCita = (req, res) => {
@@ -273,27 +311,31 @@ exports.modificarCita = (req, res) => {
         return res.status(400).json({ message: 'No se puede actualizar una cita a fecha/hora pasada' });
     }
 
-    // Solo actualiza si la cita pertenece al usuario.
-    const query = 
-        `UPDATE citas SET fecha = ?, hora = ?,  nota = ?, estado = ?
-        WHERE cita_id = ? AND usuario_id = ?`;
-        
-    db.query(query, [
-        fecha,
-        hora,
-        nota,
-        estadoNormalizado,
-        citaId,
-        userId
-    ], (err, result) => {
-        if(err) {
-            return res.status(500).json({
-                message: 'Error al actualizar la cita'
-            });
+    validarSolapamientoCitas(db, userId, fecha, hora, citaId, (errSolapamiento, resultadoSolapamiento) => {
+        if (errSolapamiento) {
+            return res.status(500).json({ error: errSolapamiento.message });
         }
-        if(result.affectedRows === 0)
-            return res.status(404).json ({message: 'Cita no encontrada'});
-        res.json({message: 'Cita actualizada'});
+
+        if (resultadoSolapamiento.solapamiento) {
+            return res.status(409).json({ message: 'Ya tienes otra cita agendada a esa fecha y hora' });
+        }
+
+        const query = `
+            UPDATE citas
+            SET fecha = ?, hora = ?, nota = ?, estado = ?
+            WHERE cita_id = ? AND usuario_id = ?`;
+
+        db.query(query, [fecha, hora, nota, estadoNormalizado, citaId, userId], (err, result) => {
+            if (err) {
+                return res.status(500).json({ message: 'Error al actualizar la cita' });
+            }
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({ message: 'Cita no encontrada' });
+            }
+
+            res.json({ message: 'Cita actualizada' });
+        });
     });
 };
 
