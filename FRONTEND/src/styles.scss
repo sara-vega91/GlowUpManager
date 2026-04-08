@@ -1,1 +1,201 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+	--font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	--title-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	--bg-page: radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.14) 0%, transparent 25%),
+		radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.16) 0%, transparent 28%),
+		radial-gradient(circle at 78% 88%, rgba(249, 115, 22, 0.10) 0%, transparent 26%),
+		linear-gradient(135deg, #f8fbff 0%, #fffaf4 100%);
+	--bg-page-auth: radial-gradient(circle at 12% 12%, rgba(14, 165, 233, 0.18) 0%, transparent 28%),
+		radial-gradient(circle at 88% 90%, rgba(124, 58, 237, 0.18) 0%, transparent 30%),
+		linear-gradient(140deg, #f8fbff 0%, #fffaf4 100%);
+	--surface: #ffffff;
+	--surface-soft: #f8fbff;
+	--border: #dde7f1;
+	--border-strong: #c6d2e1;
+	--text: #0f172a;
+	--text-soft: #475569;
+	--text-muted: #64748b;
+	--primary: #14b8a6;
+	--primary-strong: #2563eb;
+	--primary-dark: #7c3aed;
+	--accent: #f97316;
+	--accent-soft: #fff7ed;
+	--accent-border: #fed7aa;
+	--danger: #dc2626;
+	--danger-soft: #fee2e2;
+	--danger-border: #fecaca;
+	--success: #166534;
+	--success-soft: #f0fdf4;
+	--success-border: #86efac;
+	--warning-soft: #fff7ed;
+	--warning-border: #fed7aa;
+	--shadow-lg: 0 14px 38px rgba(15, 23, 42, 0.12);
+	--shadow-md: 0 10px 26px rgba(15, 23, 42, 0.08);
+	--radius-lg: 16px;
+	--radius-md: 12px;
+	--radius-sm: 10px;
+}
+
+html,
+body {
+	min-height: 100%;
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-family);
+	color: var(--text);
+	background: var(--bg-page);
+}
+
+* {
+	box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+}
+
+button {
+	transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease,
+		background-color 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+	transform: translateY(-1px);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+	outline: 3px solid rgba(37, 99, 235, 0.18);
+	outline-offset: 2px;
+}
+
+a {
+	color: var(--primary-dark);
+}
+
+.surface-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-lg);
+}
+
+.field-control {
+	width: 100%;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-sm);
+	padding: 0.65rem 0.75rem;
+	font-size: 0.95rem;
+	color: var(--text);
+	background: var(--surface);
+}
+
+.field-control:focus {
+	outline: none;
+	border-color: var(--primary-strong);
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+	border: 0;
+	border-radius: var(--radius-sm);
+	padding: 0.72rem 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.btn-primary {
+	color: #fff;
+	background: linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 55%, var(--primary-dark) 100%);
+}
+
+.btn-secondary {
+	color: #1e293b;
+	background: #e2e8f0;
+}
+
+.btn-danger {
+	color: #fff;
+	background: linear-gradient(135deg, #ef4444 0%, var(--danger) 100%);
+}
+
+.auth-title,
+.section-title,
+.dashboard-title {
+	font-family: var(--title-family);
+	font-weight: 900;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	line-height: 1.15;
+}
+
+.auth-title {
+	font-size: 1.55rem;
+	color: var(--text);
+}
+
+.section-title {
+	position: relative;
+	font-size: 0.95rem;
+	color: var(--primary-dark);
+	padding-bottom: 0.5rem;
+	margin: 0;
+}
+
+.section-title::after {
+	content: '';
+	display: block;
+	width: 56px;
+	height: 3px;
+	margin-top: 0.35rem;
+	border-radius: 999px;
+	background: linear-gradient(90deg, var(--primary) 0%, var(--primary-strong) 55%, var(--accent) 100%);
+}
+
+.section-title--compact {
+	font-size: 0.9rem;
+}
+
+.dashboard-title {
+	font-size: 1.25rem;
+	color: var(--text);
+}
+
+.page-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.25rem 0.7rem;
+	border-radius: 999px;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.11em;
+	text-transform: uppercase;
+	background: var(--accent-soft);
+	color: #c2410c;
+	border: 1px solid var(--accent-border);
+}
+
+.message {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.45;
+}
+
+.message.error {
+	color: #b42318;
+}
+
+.message.success {
+	color: var(--success);
+}

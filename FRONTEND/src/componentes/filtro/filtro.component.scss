@@ -8,20 +8,20 @@
 label {
 	font-size: 0.86rem;
 	font-weight: 700;
-	color: #334155;
+	color: var(--text-soft);
 }
 
 select {
-	border: 1px solid #cbd5e1;
-	border-radius: 10px;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-sm);
 	padding: 0.48rem 0.65rem;
 	font-size: 0.88rem;
-	color: #0f172a;
-	background: #ffffff;
+	color: var(--text);
+	background: var(--surface);
 }
 
 select:focus {
 	outline: none;
-	border-color: #2563eb;
+	border-color: var(--primary-strong);
 	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
 }

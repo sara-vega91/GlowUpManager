@@ -5,17 +5,14 @@
 
 .historial h3 {
   margin: 0;
-  color: #0f172a;
-  font-size: 1.08rem;
-  letter-spacing: 0.02em;
 }
 
 .historial app-filtro {
   display: block;
   padding: 0.75rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
 }
 
 .historial ul {
@@ -28,20 +25,20 @@
 
 .historial li {
   padding: 0.95rem 1rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-soft) 100%);
+  box-shadow: var(--shadow-md);
 }
 
 .historial li p {
   margin: 0.15rem 0;
-  color: #334155;
+  color: var(--text-soft);
   line-height: 1.45;
 }
 
 .historial li strong {
-  color: #0f172a;
+  color: var(--text);
 }
 
 .estado-linea {
@@ -66,7 +63,7 @@
 
 .historial > p {
   margin: 0;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .estado-pendiente {
@@ -106,7 +103,7 @@
 
 .acciones-pendiente button {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 0.45rem 0.68rem;
   font-weight: 700;
   cursor: pointer;
@@ -116,12 +113,12 @@
 }
 
 .acciones-pendiente .btn-editar {
-  background: #0ea5e9;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 100%);
   color: #ffffff;
 }
 
 .acciones-pendiente .btn-cancelar {
-  background: #dc2626;
+  background: linear-gradient(135deg, #ef4444 0%, var(--danger) 100%);
   color: #ffffff;
 }
 

@@ -8,17 +8,17 @@
 
 .paginacion span {
 	font-size: 0.85rem;
-	color: #475569;
+	color: var(--text-soft);
 }
 
 .paginacion button {
 	min-width: 2rem;
 	border: 0;
-	border-radius: 8px;
+	border-radius: var(--radius-sm);
 	padding: 0.35rem 0.55rem;
 	font-weight: 700;
 	color: #ffffff;
-	background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+	background: linear-gradient(135deg, var(--primary-strong) 0%, var(--primary-dark) 100%);
 	cursor: pointer;
 }
 

@@ -1,19 +1,15 @@
 .citas-pendientes {
 	display: grid;
 	gap: 0.85rem;
-	background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-	border: 1px solid #e2e8f0;
-	border-radius: 14px;
+	background: linear-gradient(180deg, var(--surface) 0%, var(--surface-soft) 100%);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
 	padding: 0.95rem;
-	box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+	box-shadow: var(--shadow-md);
 }
 
 .citas-pendientes h3 {
 	margin: 0;
-	font-size: 1.05rem;
-	font-weight: 800;
-	letter-spacing: 0.02em;
-	color: #0f172a;
 }
 
 .citas-pendientes h3::after {
@@ -23,7 +19,7 @@
 	height: 3px;
 	margin-top: 0.35rem;
 	border-radius: 999px;
-	background: linear-gradient(90deg, #f59e0b 0%, #38bdf8 100%);
+	background: linear-gradient(90deg, #f59e0b 0%, var(--primary) 100%);
 }
 
 .citas-pendientes ul {
@@ -36,9 +32,9 @@
 
 .citas-pendientes li {
 	padding: 0.8rem 0.85rem;
-	border-radius: 12px;
-	border: 1px solid #fed7aa;
-	background: #fff7ed;
+	border-radius: var(--radius-md);
+	border: 1px solid var(--warning-border);
+	background: var(--warning-soft);
 	color: #9a3412;
 	font-size: 0.92rem;
 	line-height: 1.45;
@@ -56,13 +52,13 @@
 	font-size: 0.78rem;
 	color: #b91c1c;
 	font-weight: 700;
-	background: #fee2e2;
-	border: 1px solid #fecaca;
+	background: var(--danger-soft);
+	border: 1px solid var(--danger-border);
 }
 
 .citas-pendientes > p {
 	margin: 0;
-	color: #64748b;
+	color: var(--text-muted);
 	font-size: 0.92rem;
 }
 
@@ -70,13 +66,13 @@
 	margin-top: 0.15rem;
 	padding: 0.75rem 0.85rem;
 	border: 1px dashed #c7d2fe;
-	border-radius: 12px;
-	background: #f8fbff;
+	border-radius: var(--radius-md);
+	background: var(--surface-soft);
 }
 
 .citas-pendientes .resumen p {
 	margin: 0;
-	color: #475569;
+	color: var(--text-soft);
 	font-size: 0.88rem;
 }
 

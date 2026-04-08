@@ -10,11 +10,7 @@
   gap: 1rem;
   padding: 1.1rem;
   align-items: start;
-  background:
-    radial-gradient(circle at 12% 12%, #fde68a 0%, transparent 30%),
-    radial-gradient(circle at 88% 90%, #bae6fd 0%, transparent 32%),
-    linear-gradient(140deg, #f8fafc 0%, #fef9f3 100%);
-  font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg-page);
 }
 
 .saludo,
@@ -22,11 +18,11 @@
 .historial-citas,
 .nueva-cita,
 .citas-pendientes {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   padding: 1rem;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+  box-shadow: var(--shadow-lg);
 }
 
 .saludo {
@@ -58,23 +54,20 @@
   grid-area: nueva;
   display: grid;
   gap: 0.9rem;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-soft) 100%);
 }
 
 .nueva-cita h3 {
   margin: 0;
-  color: #0f172a;
-  font-size: 1.08rem;
-  letter-spacing: 0.02em;
 }
 
 .nueva-cita form {
   display: grid;
   gap: 0.7rem;
-  padding: 0.85rem;
+  padding: 0.9rem;
   border: 1px solid #dbe8f5;
-  border-radius: 12px;
-  background: #ffffff;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 
 .nueva-cita .campo {
@@ -82,19 +75,19 @@
 }
 
 .nueva-cita .campo label {
-  color: #334155;
+  color: var(--text-soft);
   font-weight: 700;
 }
 
 .nueva-cita input,
 .nueva-cita select,
 .nueva-cita textarea {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 0.6rem 0.72rem;
   font-size: 0.94rem;
-  color: #0f172a;
-  background: #ffffff;
+  color: var(--text);
+  background: var(--surface);
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -107,7 +100,7 @@
 .nueva-cita input:focus,
 .nueva-cita select:focus,
 .nueva-cita textarea:focus {
-  border-color: #0ea5e9;
+  border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
 }
 
@@ -121,10 +114,10 @@
 
 .saludo h2 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.42rem;
   line-height: 1.3;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--primary-dark);
 }
 
 .dashboard-page small {
@@ -140,19 +133,17 @@ app-citas-pendientes {
 /* Formulario de edición */
 .form-edicion {
   margin-top: 0;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 0.75rem;
-  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem;
+  background: var(--surface);
   display: grid;
-  gap: 0.5rem;
+  gap: 0.55rem;
   width: 100%;
 }
 
 .form-edicion h3 {
   margin: 0 0 0.15rem;
-  font-size: 1.02rem;
-  color: #0f172a;
 }
 
 .campo {
@@ -163,23 +154,23 @@ app-citas-pendientes {
 .campo label {
   font-size: 0.88rem;
   font-weight: 700;
-  color: #334155;
+  color: var(--text-soft);
 }
 
 .campo input,
 .campo textarea {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 0.52rem 0.68rem;
   font-size: 0.93rem;
-  color: #0f172a;
-  background: #ffffff;
+  color: var(--text);
+  background: var(--surface);
   outline: none;
 }
 
 .campo input:focus,
 .campo textarea:focus {
-  border-color: #0ea5e9;
+  border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
 }
 
@@ -192,11 +183,11 @@ app-citas-pendientes {
 
 .acciones-form button {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 0.56rem 0.9rem;
   font-weight: 700;
   cursor: pointer;
-  background: #0ea5e9;
+  background: linear-gradient(135deg, var(--primary-strong) 0%, var(--primary-dark) 100%);
   color: #ffffff;
 }
 
@@ -241,8 +232,8 @@ app-citas-pendientes {
   .dashboard-page {
     display: flex;
     flex-direction: column;
-    padding: 0.75rem;
-    gap: 0.75rem;
+    padding: 0.8rem;
+    gap: 0.8rem;
   }
 
   .informacionCliente,
@@ -255,11 +246,13 @@ app-citas-pendientes {
   .saludo h2 {
     font-size: 1.2rem;
   }
-}.borrar-cuenta {
+}
+
+.borrar-cuenta {
   margin-top: 0.25rem;
-  padding: 0.85rem;
-  border: 1px solid #fecaca;
-  border-radius: 12px;
+  padding: 0.9rem;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-lg);
   background: #fff7f7;
   display: grid;
   gap: 0.55rem;
@@ -274,11 +267,11 @@ app-citas-pendientes {
 
 .peligro {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 0.56rem 0.9rem;
   font-weight: 700;
   cursor: pointer;
-  background: #dc2626;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: #ffffff;
 }
 
@@ -299,23 +292,23 @@ app-citas-pendientes {
 
 .modal-box {
   width: min(92vw, 420px);
-  background: #ffffff;
-  border-radius: 14px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
   padding: 1rem;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.25);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.22);
   display: grid;
   gap: 0.75rem;
 }
 
 .modal-box h3 {
   margin: 0;
-  color: #0f172a;
+  color: var(--text);
 }
 
 .modal-box input {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 0.6rem 0.72rem;
   font-size: 0.94rem;
   outline: none;
@@ -323,13 +316,13 @@ app-citas-pendientes {
 
 .modal-box select,
 .modal-box textarea {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 0.6rem 0.72rem;
   font-size: 0.94rem;
   outline: none;
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--text);
   font-family: inherit;
 }
 
@@ -341,6 +334,6 @@ app-citas-pendientes {
 .modal-box input:focus,
 .modal-box select:focus,
 .modal-box textarea:focus {
-  border-color: #0ea5e9;
+  border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
 }

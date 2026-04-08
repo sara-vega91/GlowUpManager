@@ -2,7 +2,9 @@
   <!-- Seccion bienvenida -->
   <section class="saludo">
     @if (usuario) {
-      <h2>¡Hola {{ usuario.nombre }}!, ¿Agendamos tu siguiente cita?</h2>
+      <h2 class="dashboard-title">
+        ¡Hola {{ usuario.nombre }}!, ¿Agendamos tu siguiente cita?
+      </h2>
     } @else if (errorPerfil) {
       <small>{{ errorPerfil }}</small>
     }
@@ -29,7 +31,9 @@
         [formGroup]="perfilForm"
         (ngSubmit)="onGuardarPerfil()"
       >
-        <h3>EDITAR DATOS PERSONALES:</h3>
+        <h3 class="section-title section-title--compact">
+          Editar datos personales
+        </h3>
         <div class="campo">
           <label for="nombre">Nombre:</label>
           <input type="text" formControlName="nombre" />
@@ -102,7 +106,9 @@
         @if (mostrarModalEliminarCuenta) {
           <div class="modal-overlay">
             <div class="modal-box">
-              <h3>CONFIRMAR ELIMINACIÓN</h3>
+              <h3 class="section-title section-title--compact">
+                Confirmar eliminación
+              </h3>
               <p>¿Seguro que quieres eliminar tu cuenta?</p>
 
               <div class="acciones-form">
@@ -128,7 +134,9 @@
         @if (mostrarModalConfirmarTexto) {
           <div class="modal-overlay">
             <div class="modal-box">
-              <h3>Escribe la palabra de confirmación</h3>
+              <h3 class="section-title section-title--compact">
+                Escribe la palabra de confirmación
+              </h3>
               <p>
                 Escribe la palabra <small>ELIMINAR</small> para borrar tu
                 cuenta.
@@ -208,7 +216,7 @@
 
   <!-- Sección para crear una nueva cita -->
   <section class="nueva-cita">
-    <h3>Nueva cita</h3>
+    <h3 class="section-title">Nueva cita</h3>
 
     <form [formGroup]="nuevaCitaForm" (ngSubmit)="guardarNuevaCita()">
       <div class="campo">
@@ -284,15 +292,22 @@
   @if (mostrarModalEditaraCita) {
     <div class="modal-overlay">
       <div class="modal-box">
-        <h3>EDITAR CITA PENDIENTE</h3>
+        <h3 class="section-title section-title--compact">
+          Editar cita pendiente
+        </h3>
 
-        <form [formGroup]="editarCitaForm" (ngSubmit)="guardarEdicionCitaPendiente()">
+        <form
+          [formGroup]="editarCitaForm"
+          (ngSubmit)="guardarEdicionCitaPendiente()"
+        >
           <div class="campo">
             <label>Servicio</label>
             <select formControlName="servicio_id">
               <option [ngValue]="null">Selecciona un servicio</option>
               @for (s of servicio; track s.servicio_id) {
-                <option [ngValue]="s.servicio_id">{{ s.nombre_servicio }}</option>
+                <option [ngValue]="s.servicio_id">
+                  {{ s.nombre_servicio }}
+                </option>
               }
             </select>
           </div>
@@ -309,7 +324,11 @@
 
           <div class="campo">
             <label>Notas (opcional)</label>
-            <textarea formControlName="nota" rows="3" placeholder="Añade notas sobre la cita"></textarea>
+            <textarea
+              formControlName="nota"
+              rows="3"
+              placeholder="Añade notas sobre la cita"
+            ></textarea>
           </div>
 
           @if (errorEditarCita) {
@@ -318,9 +337,14 @@
 
           <div class="acciones-form">
             <button type="submit" [disabled]="guardandoEdicionCita">
-              {{ guardandoEdicionCita ? 'Guardando...' : 'Guardar cambios' }}
+              {{ guardandoEdicionCita ? "Guardando..." : "Guardar cambios" }}
             </button>
-            <button type="button" class="secundario" (click)="cerrarModalEditarCita()" [disabled]="guardandoEdicionCita">
+            <button
+              type="button"
+              class="secundario"
+              (click)="cerrarModalEditarCita()"
+              [disabled]="guardandoEdicionCita"
+            >
               Cancelar
             </button>
           </div>
@@ -336,10 +360,20 @@
         <p>¿Quieres cancelar la cita?</p>
 
         <div class="acciones-form">
-          <button type="button" class="peligro" (click)="confirmarCancelacionCita()" [disabled]="cancelandoCita">
+          <button
+            type="button"
+            class="peligro"
+            (click)="confirmarCancelacionCita()"
+            [disabled]="cancelandoCita"
+          >
             SI
           </button>
-          <button type="button" class="secundario" (click)="cerrarModalConfirmarCancelaCita()" [disabled]="cancelandoCita">
+          <button
+            type="button"
+            class="secundario"
+            (click)="cerrarModalConfirmarCancelaCita()"
+            [disabled]="cancelandoCita"
+          >
             NO
           </button>
         </div>
