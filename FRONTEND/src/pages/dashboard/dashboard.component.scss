@@ -92,6 +92,11 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.nueva-cita input[readonly] {
+  background: #f8fafc;
+  color: #334155;
+}
+
 .nueva-cita textarea {
   min-height: 90px;
   resize: vertical;

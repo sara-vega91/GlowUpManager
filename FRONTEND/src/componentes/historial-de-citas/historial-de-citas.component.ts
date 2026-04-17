@@ -70,10 +70,16 @@ export class HistorialDeCitasComponent implements OnChanges {
   }
 
   private actualizarVista(): void {
+    const citasOrdenadas = [...this.citas].sort((a, b) => {
+      const fechaA = new Date(`${a.fecha}T${this.formatearHora(a.hora)}`);
+      const fechaB = new Date(`${b.fecha}T${this.formatearHora(b.hora)}`);
+      return fechaB.getTime() - fechaA.getTime();
+    });
+
     this.citasFiltradas =
       this.estadoSeleccionado === 'todas'
-        ? this.citas
-        : this.citas.filter(
+        ? citasOrdenadas
+        : citasOrdenadas.filter(
             (cita) => this.normalizarEstado(cita.estado) === this.estadoSeleccionado
           );
 
@@ -93,6 +99,22 @@ export class HistorialDeCitasComponent implements OnChanges {
   getNombreServicio(servicioId: number): string {
     const s = this.servicios.find((x) => x.servicio_id === Number(servicioId));
     return s ? s.nombre_servicio : `Servicio #${servicioId}`;
+  }
+
+  getDuracionServicio(servicioId: number): string {
+    const s = this.servicios.find((x) => x.servicio_id === Number(servicioId));
+    return s?.duracion || '-';
+  }
+
+  getPrecioServicio(servicioId: number, precioCita?: number | null): string {
+    const s = this.servicios.find((x) => x.servicio_id === Number(servicioId));
+    const precio = precioCita ?? s?.precio;
+
+    if (precio === null || precio === undefined || Number.isNaN(Number(precio))) {
+      return '-';
+    }
+
+    return `${precio} €`;
   }
 
   //Extraer el nombre del profesional

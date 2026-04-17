@@ -249,6 +249,19 @@ export class DashboardComponent implements OnInit{
       this.profesionalSeleccionadoNombre = `${profesional.nombre} ${apellido}`.trim();
     }
 
+    getServicioSeleccionado(): Servicio | undefined {
+      const servicioId = this.nuevaCitaForm.value.servicio_id;
+      return this.servicio.find((s) => s.servicio_id === Number(servicioId));
+    }
+
+    formatearPrecio(precio: number | null | undefined): string {
+      if (precio === null || precio === undefined || Number.isNaN(Number(precio))) {
+        return '';
+      }
+
+      return `${precio} €`;
+    }
+
     //Envía la nueva cita al backend
     guardarNuevaCita(): void{
       this.errorNuevaCita = '';

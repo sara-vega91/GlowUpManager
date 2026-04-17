@@ -18,6 +18,14 @@
             <strong>Servicio:</strong> {{ getNombreServicio(cita.servicio_id) }}
           </p>
           <p>
+            <strong>Duración:</strong>
+            {{ getDuracionServicio(cita.servicio_id) }} minutos
+          </p>
+          <p>
+            <strong>Precio:</strong>
+            {{ getPrecioServicio(cita.servicio_id, cita.precio) }}
+          </p>
+          <p>
             <strong>Profesional:</strong>
             {{ getNombreProfesional(cita.profesional_id, cita.servicio_id) }}
           </p>

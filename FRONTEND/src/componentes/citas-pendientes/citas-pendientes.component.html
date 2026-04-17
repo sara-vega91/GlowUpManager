@@ -13,15 +13,9 @@
             quedan {{ getDiasRestantes(cita.fecha) }} dias.
           }
         </li>
-        
       }
     </ul>
   } @else {
     <p>No hay citas pendientes en los próximos 7 días.</p>
   }
-
-  <div class="resumen">
-    <p>Total de citas pendientes: {{ citas.length }}</p>
-    <p>Citas en la próxima semana: {{ citasPendientesSemana.length }}</p>
-  </div>
 </section>

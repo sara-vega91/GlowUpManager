@@ -243,6 +243,24 @@
       </div>
 
       <div class="campo">
+        <label>Duración</label>
+        <input
+          type="text"
+          [value]="getServicioSeleccionado()?.duracion || 'Se asigna automáticamente al elegir servicio'"
+          readonly
+        />
+      </div>
+
+      <div class="campo">
+        <label>Precio</label>
+        <input
+          type="text"
+          [value]="formatearPrecio(getServicioSeleccionado()?.precio) || 'Se asigna automáticamente al elegir servicio'"
+          readonly
+        />
+      </div>
+
+      <div class="campo">
         <label>Hora</label>
         <input type="time" formControlName="hora" />
       </div>
