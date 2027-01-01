@@ -13,7 +13,8 @@ const connection= mysql.createConnection({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
+    database: process.env.DB_NAME,
+    dateStrings: true // las fechas llegan como AAAA-MM-DD, sin cambios de zona horaria
 });
 
 connection.connect((err) => {

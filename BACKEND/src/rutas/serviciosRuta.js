@@ -14,7 +14,7 @@ router.get('/', (req, res) => {
     ORDER BY nombre_servicio ASC`;
 
     connection.query(query, (err, resultados) => {
-        if (err) return res.status(500).json({error: err.message});
+        if (err) return res.status(500).json({ message: 'Error interno del servidor' });
         res.json(resultados);
     });
 });

@@ -54,17 +54,18 @@ const normalizarFechaParaDate = (fecha) => {
 };
 
 // Validar que el usuario no tenga otra cita en la misma fecha/hora (solapamiento)
-const validarSolapamientoCitas = (db, userId, fecha, hora, citaIdExcluir, callback) => {
+const validarSolapamientoCitas = (db, userId, fecha, hora, citaIdExcluir, servicioId, callback) => {
     const horaNormalizada = String(hora).length === 5 ? `${hora}:00` : hora;
     
     let query = `
         SELECT cita_id FROM citas
-        WHERE usuario_id = ?
+        WHERE (usuario_id = ?
+            OR profesional_id = (SELECT profesional_id FROM servicios WHERE servicio_id = ?))
         AND fecha = ?
         AND hora = ?
         AND estado != 'cancelada'`;
     
-    const params = [userId, fecha, horaNormalizada];
+    const params = [userId, servicioId, fecha, horaNormalizada];
     
     // Si estamos editando, excluir la cita actual
     if (citaIdExcluir) {
@@ -140,10 +141,10 @@ exports.getCitas  = (req, res) => {
     // Consulta de citas del usuario.
     const query = `SELECT * FROM citas WHERE usuario_id = ? ORDER BY fecha DESC, hora DESC`;
     db.query(query, [userId], (err, results) => {
-        if (err) return res.status(500).json(err);
+        if (err) return res.status(500).json({ message: 'Error interno del servidor' });
 
         actualizarVencidasEnResultados(userId, results, (errUpdate, resultsActualizados) => {
-            if (errUpdate) return res.status(500).json(errUpdate);
+            if (errUpdate) return res.status(500).json({ message: 'Error interno del servidor' });
             return res.json(resultsActualizados);
         });
     });
@@ -165,7 +166,7 @@ exports.getCitaId = (req, res) => {
     const query = `SELECT * FROM citas WHERE cita_id = ? AND usuario_id = ?`;
 
     db.query(query, [citaId, userId], (err, results) => {
-        if (err) return res.status(500).json(err);
+        if (err) return res.status(500).json({ message: 'Error interno del servidor' });
         if (results.length === 0) return res.status(404).json({message: 'Cita no encontrada'});
 
         const cita = results[0];
@@ -179,7 +180,7 @@ exports.getCitaId = (req, res) => {
             WHERE cita_id = ? AND usuario_id = ?`;
 
         db.query(updateQuery, [citaId, userId], (errUpdate) => {
-            if (errUpdate) return res.status(500).json(errUpdate);
+            if (errUpdate) return res.status(500).json({ message: 'Error interno del servidor' });
             return res.json({ ...cita, estado: 'completada' });
         });
     });
@@ -190,7 +191,7 @@ const crearCitaDelServicio = (res, userId, fecha, hora, nota, servicio_id, profe
     const datosServicioQuery = `SELECT precio, profesional_id FROM servicios WHERE servicio_id = ? LIMIT 1`;
 
     db.query(datosServicioQuery, [servicio_id], (errorServicio, servicioRows) => {
-        if (errorServicio) return res.status(500).json(errorServicio);
+        if (errorServicio) return res.status(500).json({ message: 'Error interno del servidor' });
 
         if (!servicioRows || servicioRows.length === 0) {
             return res.status(400).json({ message: 'El servicio indicado no existe' });
@@ -231,7 +232,7 @@ const crearCitaDelServicio = (res, userId, fecha, hora, nota, servicio_id, profe
                 nuevaCita.precio
             ],
             (err, result) => {
-                if (err) return res.status(500).json(err);
+                if (err) return res.status(500).json({ message: 'Error interno del servidor' });
                 return res.status(201).json({
                     message: 'Cita creada correctamente',
                     citaId: result.insertId
@@ -266,13 +267,13 @@ exports.crearCita = (req, res) => {
         return res.status(400).json({ message: 'servicio_id y profesional_id no son correctos' });
     }
 
-    validarSolapamientoCitas(db, userId, fecha, hora, null, (errSolapamiento, resultadoSolapamiento) => {
+    validarSolapamientoCitas(db, userId, fecha, hora, null, servicio_id, (errSolapamiento, resultadoSolapamiento) => {
         if (errSolapamiento) {
-            return res.status(500).json({ error: errSolapamiento.message });
+            return res.status(500).json({ message: 'Error interno del servidor' });
         }
 
         if (resultadoSolapamiento.solapamiento) {
-            return res.status(409).json({ message: 'Ya tienes una cita agendada a esa fecha y hora' });
+            return res.status(409).json({ message: 'Ese horario no está disponible' });
         }
 
         crearCitaDelServicio(res, userId, fecha, hora, nota, servicio_id, profesional_id);
@@ -284,15 +285,15 @@ exports.modificarCita = (req, res) => {
 
     const citaId = req.params.id;
     const userId = req.user.id;
-    const {fecha, hora, nota, estado } = req.body ||{};
+    const {fecha, hora, nota, estado, servicio_id } = req.body ||{};
     const estadoNormalizado = normalizarEstado(estado);
 
     if (!esNumeroPositivo(citaId)) {
         return res.status(400).json({ message: 'Id de cita inválido' });
     }
 
-    if (!fecha || !hora || !nota || !estado) {
-        return res.status(400).json({ message: 'Faltan campos: fecha, hora, nota, estado' });
+    if (!fecha || !hora || !estado) {
+        return res.status(400).json({ message: 'Faltan campos: fecha, hora, estado' });
     }
 
     if (!esFechaValida(fecha)) {
@@ -311,21 +312,27 @@ exports.modificarCita = (req, res) => {
         return res.status(400).json({ message: 'No se puede actualizar una cita a fecha/hora pasada' });
     }
 
-    validarSolapamientoCitas(db, userId, fecha, hora, citaId, (errSolapamiento, resultadoSolapamiento) => {
+    validarSolapamientoCitas(db, userId, fecha, hora, citaId, servicio_id || null, (errSolapamiento, resultadoSolapamiento) => {
         if (errSolapamiento) {
-            return res.status(500).json({ error: errSolapamiento.message });
+            return res.status(500).json({ message: 'Error interno del servidor' });
         }
 
         if (resultadoSolapamiento.solapamiento) {
-            return res.status(409).json({ message: 'Ya tienes otra cita agendada a esa fecha y hora' });
+            return res.status(409).json({ message: 'Ese horario no está disponible' });
         }
 
+        // Si llega un servicio, se actualizan también su profesional y su precio
+        const conServicio = esNumeroPositivo(servicio_id);
         const query = `
-            UPDATE citas
-            SET fecha = ?, hora = ?, nota = ?, estado = ?
-            WHERE cita_id = ? AND usuario_id = ?`;
+            UPDATE citas c
+            ${conServicio ? 'JOIN servicios s ON s.servicio_id = ?' : ''}
+            SET c.fecha = ?, c.hora = ?, c.nota = ?, c.estado = ?
+            ${conServicio ? ', c.servicio_id = s.servicio_id, c.profesional_id = s.profesional_id, c.precio = s.precio' : ''}
+            WHERE c.cita_id = ? AND c.usuario_id = ? AND c.estado = 'pendiente'`;
+        const parametros = [fecha, hora, nota || null, estadoNormalizado, citaId, userId];
+        if (conServicio) parametros.unshift(servicio_id);
 
-        db.query(query, [fecha, hora, nota, estadoNormalizado, citaId, userId], (err, result) => {
+        db.query(query, parametros, (err, result) => {
             if (err) {
                 return res.status(500).json({ message: 'Error al actualizar la cita' });
             }
@@ -354,7 +361,7 @@ exports.eliminarCita = (req, res) => {
     const existeQuery = 'SELECT cita_id, usuario_id FROM citas WHERE cita_id = ? LIMIT 1';
 
     db.query(existeQuery, [citaId], (errExiste, rowsExiste) => {
-        if (errExiste) return res.status(500).json(errExiste);
+        if (errExiste) return res.status(500).json({ message: 'Error interno del servidor' });
 
         if (!rowsExiste || rowsExiste.length === 0) {
             return res.status(404).json({ message: 'Cita no encontrada' });
@@ -369,7 +376,7 @@ exports.eliminarCita = (req, res) => {
             WHERE cita_id = ? AND usuario_id = ?`;
 
         db.query(query, [citaId, userId], (err, result) => {
-            if(err) return res.status(500).json(err);
+            if(err) return res.status(500).json({ message: 'Error interno del servidor' });
             if(result.affectedRows === 0)
                 return res.status(404).json({message: 'Cita no encontrada'});
 

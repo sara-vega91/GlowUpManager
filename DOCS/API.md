@@ -273,6 +273,7 @@ Validaciones de negocio:
 Respuestas:
 
 - `201 { "message": "Cita creada correctamente", "citaId": <id> }`
+- `409` si el horario no está disponible
 - `400` por validaciones (campos, fecha, hora, ids, servicio inexistente o profesional no valido para el servicio)
 - `401` errores de token
 - `500` error DB
@@ -280,16 +281,19 @@ Respuestas:
 #### `PUT /citas/:id`
 Actualiza una cita existente del usuario autenticado.
 
-Body requerido (todos los campos):
+Body (`fecha`, `hora` y `estado` obligatorios; `nota` y `servicio_id` opcionales):
 
 ```json
 {
   "fecha": "2026-04-15",
   "hora": "12:00",
   "nota": "Cambio de hora",
-  "estado": "pendiente"
+  "estado": "pendiente",
+  "servicio_id": 1
 }
 ```
+
+Solo se pueden modificar citas pendientes. Al cambiar de servicio se actualizan profesional y precio.
 
 Estados permitidos:
 
@@ -307,8 +311,9 @@ Respuestas:
 - `200 { "message": "Cita actualizada" }`
 - `400` por validaciones (id, campos, fecha, hora, estado o fecha pasada)
 - `404 { "message": "Cita no encontrada" }`
+- `409` si el horario no está disponible
 - `401` errores de token
-- `500 { "message": "Error al actualizar la cita" }`
+- `500` error interno
 
 #### `DELETE /citas/:id`
 Elimina una cita del usuario autenticado.

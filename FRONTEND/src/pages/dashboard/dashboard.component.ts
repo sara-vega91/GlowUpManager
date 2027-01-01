@@ -309,7 +309,8 @@ export class DashboardComponent implements OnInit{
       this.editarCitaForm.patchValue({
         servicio_id: Number(cita.servicio_id),
         fecha: String(cita.fecha),
-        hora: this.normalizarHora(cita.hora)
+        hora: this.normalizarHora(cita.hora),
+        nota: cita.nota ?? ''
       });
 
       this.mostrarModalEditaraCita = true;
@@ -346,7 +347,7 @@ export class DashboardComponent implements OnInit{
       const payload: ActualizarCitaPayload = {
         fecha: String(values.fecha),
         hora: String(values.hora),
-        nota: this.citaSeleccionada.nota ?? null,
+        nota: values.nota?.trim() || null,
         estado: 'pendiente',
         servicio_id: Number(values.servicio_id)
       };

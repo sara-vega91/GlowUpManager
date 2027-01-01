@@ -9,6 +9,14 @@ Aplicación web para gestionar las citas de un centro de estética. Proyecto Int
 - Reservar, consultar, editar y cancelar citas.
 - Eliminar la cuenta.
 
+## Capturas
+
+Con datos ficticios de ejemplo.
+
+![Inicio de sesión](DOCS/capturas/login.png)
+
+![Panel de citas](DOCS/capturas/panel.png)
+
 ## Tecnologías
 
 | Parte | Tecnologías |
@@ -30,7 +38,11 @@ DOCS/      API, modelo de datos y casos de uso
 
 Necesitas Node.js y MySQL.
 
-1. Crea en MySQL la base de datos `glowupmanager` con las tablas del modelo de datos. El script SQL todavía no está incluido en el repositorio.
+1. Crea la base de datos con sus tablas y datos de ejemplo:
+
+   ```bash
+   mysql -u root -p < BACKEND/sql/schema.sql
+   ```
 2. Copia `BACKEND/.env.example` como `BACKEND/.env` y pon tus datos de MySQL y una clave para `JWT_SECRET`.
 3. Arranca el backend (puerto 3000):
 

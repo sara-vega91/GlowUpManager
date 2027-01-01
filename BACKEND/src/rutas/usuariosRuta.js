@@ -20,7 +20,7 @@ router.post('/login', (req, res) => {
     const query = 'SELECT usuario_id, email, contrasenia FROM usuarios WHERE email = ? LIMIT 1';
 
     connection.query(query, [email], (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) return res.status(500).json({ message: 'Error interno del servidor' });
 
         // Si no existe el email, credenciales inválidas
         if (results.length === 0) {
@@ -31,7 +31,7 @@ router.post('/login', (req, res) => {
 
         // 3. Comparamos contraseña enviada contra hash guardado en base de datos
         bcrypt.compare(contrasenia, usuario.contrasenia, (errorCompare, coincide) => {
-            if (errorCompare) return res.status(500).json({ error: errorCompare.message });
+            if (errorCompare) return res.status(500).json({ message: 'Error interno del servidor' });
 
             if (!coincide) {
                 return res.status(401).json({ message: 'Credenciales inválidas' });
@@ -40,7 +40,7 @@ router.post('/login', (req, res) => {
             // 4. Creamos token con id de usuario para autenticación posterior
             const token = jwt.sign(
                 { id: usuario.usuario_id },
-                process.env.JWT_SECRET || 'secreto_dev',
+                process.env.JWT_SECRET,
                 { expiresIn: '1d' }
             );
 
@@ -66,7 +66,7 @@ router.post('/registro', (req, res) => {
     const queryExiste = 'SELECT usuario_id FROM usuarios WHERE email = ? LIMIT 1';
 
     connection.query(queryExiste, [email], async (errExiste, resultadosExiste) => {
-        if (errExiste) return res.status(500).json({ error: errExiste.message });
+        if (errExiste) return res.status(500).json({ message: 'Error interno del servidor' });
         if (resultadosExiste.length > 0) {
             return res.status(409).json({ message: 'El email ya está registrado' });
         }
@@ -84,7 +84,7 @@ router.post('/registro', (req, res) => {
             connection.query(queryInsert, 
                 [nombre, apellidos, email, contraseniaHash, telefono, fecha_nacimiento || null, patologia || null], 
                 (errInsert, resultado) => {
-                if (errInsert) return res.status(500).json({ error: errInsert.message });
+                if (errInsert) return res.status(500).json({ message: 'Error interno del servidor' });
                 return res.status(201).json({
                     message: 'Usuario registrado correctamente',
                     usuarioId: resultado.insertId
@@ -92,7 +92,7 @@ router.post('/registro', (req, res) => {
             }
         );
         } catch (error){
-            return res.status(500).json({ error: error.message});
+            return res.status(500).json({ message: 'Error interno del servidor' });
         }
     });
 })
@@ -110,7 +110,7 @@ router.get('/me', authMiddleware, (req, res) => {
     `;
 
     connection.query(query, [userId], (err, results) => {
-        if(err) return res.status(500).json({error: err.message});
+        if(err) return res.status(500).json({ message: 'Error interno del servidor' });
 
         if(!results || results.length === 0){
             return res.status(404).json({message: 'Usuario no encontrado'});
@@ -181,7 +181,7 @@ router.put('/me', authMiddleware, (req, res) => {
     `;
 
     connection.query(queryEmailDuplicado, [emailLimpio, userId], (errEmail, emailResults) => {
-        if (errEmail) return res.status(500).json({ error: errEmail.message });
+        if (errEmail) return res.status(500).json({ message: 'Error interno del servidor' });
 
         if (emailResults.length > 0) {
             return res.status(409).json({ message: 'El email ya está registrado por otro usuario' });
@@ -206,7 +206,7 @@ router.put('/me', authMiddleware, (req, res) => {
                 userId
             ],
             (errUpdate) => {
-                if (errUpdate) return res.status(500).json({ error: errUpdate.message });
+                if (errUpdate) return res.status(500).json({ message: 'Error interno del servidor' });
 
                 // 4. Devolvemos el perfil actualizado para refrescar el frontend
                 const queryPerfil = `
@@ -217,7 +217,7 @@ router.put('/me', authMiddleware, (req, res) => {
                 `;
 
                 connection.query(queryPerfil, [userId], (errPerfil, results) => {
-                    if (errPerfil) return res.status(500).json({ error: errPerfil.message });
+                    if (errPerfil) return res.status(500).json({ message: 'Error interno del servidor' });
 
                     if (!results || results.length === 0) {
                         return res.status(404).json({ message: 'Usuario no encontrado' });
@@ -236,7 +236,7 @@ router.delete('/me', authMiddleware, (req, res) => {
     const userId = req.user.id;
 
     connection.beginTransaction((err) => {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) return res.status(500).json({ message: 'Error interno del servidor' });
 
         // 1. Cancelar citas futuras pendientes
         const queryCancelarCitas = `
@@ -261,7 +261,15 @@ router.delete('/me', authMiddleware, (req, res) => {
         connection.query(queryCancelarCitas, [userId], (errCitas) => {
             if (errCitas) {
                 return connection.rollback(() => {
-                    res.status(500).json({ error: errCitas.message });
+                    res.status(500).json({ message: 'Error interno del servidor' });
+                });
+            }
+
+            // Las notas de sus citas también pueden contener datos personales
+            connection.query('UPDATE citas SET nota = NULL WHERE usuario_id = ?', [userId], (errNotas) => {
+            if (errNotas) {
+                return connection.rollback(() => {
+                    res.status(500).json({ message: 'Error interno del servidor' });
                 });
             }
 
@@ -271,14 +279,18 @@ router.delete('/me', authMiddleware, (req, res) => {
                 SET
                     nombre = 'Usuario',
                     apellidos = 'eliminado',
-                    email = CONCAT('eliminado+', usuario_id, '@deleted.local')
+                    email = CONCAT('eliminado+', usuario_id, '@deleted.local'),
+                    contrasenia = '',
+                    telefono = '',
+                    fecha_nacimiento = NULL,
+                    patologia = NULL
                 WHERE usuario_id = ?
             `;
 
             connection.query(queryAnonimizarUsuario, [userId], (errUsuario, resultUsuario) => {
                 if (errUsuario) {
                     return connection.rollback(() => {
-                        res.status(500).json({ error: errUsuario.message });
+                        res.status(500).json({ message: 'Error interno del servidor' });
                     });
                 }
 
@@ -291,7 +303,7 @@ router.delete('/me', authMiddleware, (req, res) => {
                 connection.commit((errCommit) => {
                     if (errCommit) {
                         return connection.rollback(() => {
-                            res.status(500).json({ error: errCommit.message });
+                            res.status(500).json({ message: 'Error interno del servidor' });
                         });
                     }
 
@@ -299,6 +311,7 @@ router.delete('/me', authMiddleware, (req, res) => {
                         message: 'Cuenta eliminada correctamente'
                     });
                 });
+            });
             });
         });
     });

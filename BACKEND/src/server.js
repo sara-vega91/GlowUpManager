@@ -9,6 +9,12 @@
 const express = require("express");
 const cors = require('cors');
 const app = express();
+
+require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
+if (!process.env.JWT_SECRET) {
+    console.error('Falta JWT_SECRET en BACKEND/.env (mira .env.example)');
+    process.exit(1);
+}
 const connection = require('./config/database');
 const usuariosRutas = require('./rutas/usuariosRuta');
 const citasRutas = require('./rutas/citasRuta');

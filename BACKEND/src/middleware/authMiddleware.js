@@ -25,7 +25,7 @@ const authMiddleware = (req, res, next) => {
     try{
         /* 3. Verificamos el token con la clave secreta.
             Usa una variable de entorno en producción.*/
-        const payload = jwt.verify(token, process.env.JWT_SECRET || 'secreto_dev' );
+        const payload = jwt.verify(token, process.env.JWT_SECRET );
 
         /* 4. Guardamos el usuario en req.user para usarlo en controladores */
         req.user = {

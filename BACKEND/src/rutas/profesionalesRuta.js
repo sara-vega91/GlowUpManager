@@ -2,7 +2,6 @@
 const express = require('express');
 const router = express.Router();
 const connection = require('../config/database');
-const { connect } = require('./usuariosRuta');
 
 //GET profesionales: devuelve una lista de profesionales para poder utilizarla luego en el frontend
 
@@ -13,7 +12,7 @@ router.get('/', (req, res) => {
     ORDER BY nombre ASC`;
 
     connection.query(query, (err, resultados) =>{
-        if(err) return res.status(500).json({error: err.message});
+        if(err) return res.status(500).json({ message: 'Error interno del servidor' });
         res.json(resultados);
     });
 });
