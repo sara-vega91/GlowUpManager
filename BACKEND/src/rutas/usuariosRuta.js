@@ -6,16 +6,6 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const authMiddleware = require('../middleware/authMiddleware');
 
-// Get de los usuarios
-router.get('/', (req, res) => {
-    connection.query('SELECT * FROM usuarios', (err, results) => {
-        if (err) {
-            return res.status(500).json({error: err.message});
-        }
-        res.json(results);
-    });
-});
-
                             // LOGIN
 // Valida email+contraseña y devuelve un JWT para rutas protegidas
 router.post('/login', (req, res) => {

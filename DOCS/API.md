@@ -38,26 +38,6 @@ GLOW UP MANAGER
 ---
 
 ### Usuarios
-#### `GET /usuarios`
-Obtiene todos los usuarios.
-
-Respuesta 200:
-
-```json
-[
-  {
-    "usuario_id": 1,
-    "nombre": "Ana",
-    "apellidos": "Lopez",
-    "email": "ana@mail.com"
-  }
-]
-```
-
-Error:
-
-- `500 { "error": "..." }`
-
 #### `POST /usuarios/registro`
 Registra un usuario nuevo.
 
